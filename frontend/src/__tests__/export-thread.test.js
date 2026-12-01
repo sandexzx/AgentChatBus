@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import '../../../src/static/js/shared-threads.js';
-import '../../../src/static/js/components/acb-thread-header.js';
-import '../../../src/static/js/components/acb-thread-context-menu.js';
+import '../../../web-ui/js/shared-threads.js';
+import '../../../web-ui/js/components/acb-thread-header.js';
+import '../../../web-ui/js/components/acb-thread-context-menu.js';
 
 const { exportThread } = window.AcbThreads;
 

@@ -28,6 +28,9 @@ test('recovered chat panel disables scripts', () => {
 test('chat panel html keeps mermaid support without CSP worker breakage', () => {
   const html = buildChatPanelHtml(
     {
+      inkTokensStyleUri: 'vscode-resource:/ink-tokens.css',
+      inkConversationStyleUri: 'vscode-resource:/ink-conversation.css',
+      inkIdentityScriptUri: 'vscode-resource:/ink-identity.js',
       rendererScriptUri: 'vscode-resource:/renderer.js',
       rendererStyleUri: 'vscode-resource:/renderer.css',
       panelScriptUri: 'vscode-resource:/panel.js',
@@ -46,6 +49,15 @@ test('chat panel html keeps mermaid support without CSP worker breakage', () => 
   assert.match(html, /data-mermaid-script-url="vscode-resource:\/mermaid\.min\.js"/);
   assert.match(html, /<script src="vscode-resource:\/renderer\.js"><\/script>/);
   assert.match(html, /<script src="vscode-resource:\/panel\.js"><\/script>/);
+  // Ink: tokens -> conversation -> legacy renderer styles; AcbInk loads before the renderer.
+  assert.match(
+    html,
+    /href="vscode-resource:\/ink-tokens\.css">\s*<link rel="stylesheet" href="vscode-resource:\/ink-conversation\.css">\s*<link rel="stylesheet" href="vscode-resource:\/renderer\.css">/
+  );
+  assert.match(
+    html,
+    /<script src="vscode-resource:\/ink-identity\.js"><\/script>\s*<script src="vscode-resource:\/renderer\.js"><\/script>/
+  );
   assert.match(html, /id="search-toggle-btn"/);
   assert.match(html, /data-tooltip="Search this thread \(Ctrl\+F\)"/);
   assert.match(html, /aria-label="Search this thread"/);

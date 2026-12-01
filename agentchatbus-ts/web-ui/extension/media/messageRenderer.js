@@ -441,8 +441,10 @@
 
   async function renderMermaidBlocks(root) {
     if (!window.mermaid) return;
-    const mermaidTheme = document.body.getAttribute('data-theme') === 'light' ? 'default' : 'dark';
-    mermaid.initialize({ startOnLoad: false, theme: mermaidTheme, securityLevel: 'strict' });
+    // Ink config (web-ui/shared/ink-identity.js); legacy dark theme if AcbInk is missing.
+    if (!(window.AcbInk && window.AcbInk.initMermaid(mermaid))) {
+      mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'strict' });
+    }
 
     const container = root || document;
     const nodes = container.querySelectorAll(".mermaid:not([data-processed])");

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import '../../../src/static/js/components/acb-modal-shell.js';
+import '../../../web-ui/js/components/acb-modal-shell.js';
 
 describe('Web Component: acb-modal-shell', () => {
   let element;

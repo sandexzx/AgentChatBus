@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import '../../../src/static/js/shared-utils.js';
-import '../../../src/static/js/shared-message-renderer.js';
+import '../../../web-ui/js/shared-utils.js';
+import '../../../web-ui/js/shared-message-renderer.js';
 
 /**
  * Reproduces the appendBubble() logic for system messages (seq=0 path)
- * as implemented in src/static/index.html.
+ * as implemented in web-ui/index.html.
  * Kept in sync with the implementation — if appendBubble changes, update here too.
  */
 function appendSystemPromptBubble(box, m) {

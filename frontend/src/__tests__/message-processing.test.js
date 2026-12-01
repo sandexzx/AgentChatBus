@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import '../../../src/static/js/shared-chat.js';
+import '../../../web-ui/js/shared-chat.js';
 
 describe('shared-chat (real implementation)', () => {
   beforeEach(() => {

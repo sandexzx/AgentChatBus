@@ -1,6 +1,12 @@
 import type { WebviewOptions, WebviewPanelOptions } from 'vscode';
 
 export interface ChatPanelResources {
+    /** web-ui/shared/ink-tokens.css — design tokens + fonts, must load first. */
+    inkTokensStyleUri: string;
+    /** web-ui/shared/ink-conversation.css — shared message feed styles. */
+    inkConversationStyleUri: string;
+    /** web-ui/shared/ink-identity.js — window.AcbInk, must load before the renderer. */
+    inkIdentityScriptUri: string;
     rendererScriptUri: string;
     rendererStyleUri: string;
     panelScriptUri: string;
@@ -82,6 +88,8 @@ export function buildChatPanelHtml(
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>Chat</title>
+            <link rel="stylesheet" href="${resources.inkTokensStyleUri}">
+            <link rel="stylesheet" href="${resources.inkConversationStyleUri}">
             <link rel="stylesheet" href="${resources.rendererStyleUri}">
             <link rel="stylesheet" href="${resources.panelStyleUri}">
         </head>
@@ -197,6 +205,7 @@ export function buildChatPanelHtml(
 
             <div id="toast" class="hidden"></div>
 
+            <script src="${resources.inkIdentityScriptUri}"></script>
             <script src="${resources.rendererScriptUri}"></script>
             <script src="${resources.panelScriptUri}"></script>
         </body>

@@ -1,4 +1,4 @@
-"use strict";var d=Object.defineProperty;var r=Object.getOwnPropertyDescriptor;var l=Object.getOwnPropertyNames;var s=Object.prototype.hasOwnProperty;var c=(t,e)=>{for(var n in e)d(t,n,{get:e[n],enumerable:!0})},p=(t,e,n,o)=>{if(e&&typeof e=="object"||typeof e=="function")for(let a of l(e))!s.call(t,a)&&a!==n&&d(t,a,{get:()=>e[a],enumerable:!(o=r(e,a))||o.enumerable});return t};var h=t=>p(d({},"__esModule",{value:!0}),t);var g={};c(g,{buildChatPanelHtml:()=>m,buildRecoveredChatPanelHtml:()=>b,getChatPanelWebviewOptions:()=>v,getRecoveredChatPanelWebviewOptions:()=>u});module.exports=h(g);function i(t){return String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function v(t){return{enableScripts:!0,retainContextWhenHidden:!0,localResourceRoots:t}}function u(t){return{enableScripts:!1,localResourceRoots:t}}function b(){return`<!DOCTYPE html>
+"use strict";var d=Object.defineProperty;var r=Object.getOwnPropertyDescriptor;var l=Object.getOwnPropertyNames;var s=Object.prototype.hasOwnProperty;var c=(t,e)=>{for(var n in e)d(t,n,{get:e[n],enumerable:!0})},p=(t,e,n,o)=>{if(e&&typeof e=="object"||typeof e=="function")for(let a of l(e))!s.call(t,a)&&a!==n&&d(t,a,{get:()=>e[a],enumerable:!(o=r(e,a))||o.enumerable});return t};var h=t=>p(d({},"__esModule",{value:!0}),t);var m={};c(m,{buildChatPanelHtml:()=>g,buildRecoveredChatPanelHtml:()=>u,getChatPanelWebviewOptions:()=>v,getRecoveredChatPanelWebviewOptions:()=>b});module.exports=h(m);function i(t){return String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function v(t){return{enableScripts:!0,retainContextWhenHidden:!0,localResourceRoots:t}}function b(t){return{enableScripts:!1,localResourceRoots:t}}function u(){return`<!DOCTYPE html>
         <html lang="en">
         <head>
             <meta charset="UTF-8">
@@ -16,12 +16,14 @@
                 <p class="hint">Please open the thread again from the Threads panel.</p>
             </div>
         </body>
-        </html>`}function m(t,e){return`<!DOCTYPE html>
+        </html>`}function g(t,e){return`<!DOCTYPE html>
         <html lang="en">
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>Chat</title>
+            <link rel="stylesheet" href="${t.inkTokensStyleUri}">
+            <link rel="stylesheet" href="${t.inkConversationStyleUri}">
             <link rel="stylesheet" href="${t.rendererStyleUri}">
             <link rel="stylesheet" href="${t.panelStyleUri}">
         </head>
@@ -137,6 +139,7 @@
 
             <div id="toast" class="hidden"></div>
 
+            <script src="${t.inkIdentityScriptUri}"></script>
             <script src="${t.rendererScriptUri}"></script>
             <script src="${t.panelScriptUri}"></script>
         </body>

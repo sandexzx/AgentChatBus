@@ -38,3 +38,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+## IBM Plex Sans / IBM Plex Mono (fonts)
+
+- **Files**: `web-ui/shared/fonts/ibm-plex-{sans,mono}-{latin,cyrillic}-*-normal.woff2`
+  (Sans 400/500/600, Mono 400/500; Latin + Cyrillic subsets)
+- **Source**: https://github.com/IBM/plex, woff2 subsets taken from `@fontsource/ibm-plex-sans@5.3.0`
+  and `@fontsource/ibm-plex-mono@5.3.0`
+- **License**: SIL Open Font License 1.1
+- **Copyright**: Copyright © 2017–2019 IBM Corp. (see `OFL.txt`)
+- **Full License**: `web-ui/shared/fonts/OFL.txt`

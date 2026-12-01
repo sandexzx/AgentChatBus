@@ -297,11 +297,20 @@
     return scriptEl?.src || "/static/js/shared-tooltip.js";
   }
 
+  /* Ink mermaid config (web-ui/shared/ink-identity.js); legacy dark theme if AcbInk is missing. */
+  function getMermaidConfig() {
+    if (window.AcbInk && typeof window.AcbInk.mermaidConfig === "function") {
+      return window.AcbInk.mermaidConfig();
+    }
+    return { startOnLoad: false, theme: "dark", securityLevel: "strict" };
+  }
+
   function buildMermaidViewerHtml(initialCode, theme) {
     const safeTheme = theme === "light" ? "light" : "dark";
     const safeCode = JSON.stringify(String(initialCode ?? "")).replace(/</g, "\\u003c");
     const safeMermaidScriptUrl = JSON.stringify(getMermaidScriptUrl()).replace(/</g, "\\u003c");
     const safeTooltipScriptUrl = JSON.stringify(getTooltipScriptUrl()).replace(/</g, "\\u003c");
+    const safeMermaidConfig = JSON.stringify(getMermaidConfig()).replace(/</g, "\\u003c");
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -538,6 +547,7 @@
   <script src=${safeTooltipScriptUrl}></script>
   <script>
     (function () {
+      const inkMermaidConfig = ${safeMermaidConfig};
       if (window.AcbTooltip && typeof window.AcbTooltip.init === "function") {
         window.AcbTooltip.init();
       }
@@ -637,8 +647,11 @@
         diagramEl.textContent = currentCode;
         diagramEl.removeAttribute("data-processed");
         try {
-          const mermaidTheme = document.body.getAttribute("data-theme") === "light" ? "default" : "dark";
-          window.mermaid.initialize({ startOnLoad: false, theme: mermaidTheme, securityLevel: "strict" });
+          // TODO(ink phase 5): the viewer's light toggle still maps to mermaid's stock theme.
+          const isLightViewer = document.body.getAttribute("data-theme") === "light";
+          window.mermaid.initialize(isLightViewer
+            ? { startOnLoad: false, theme: "default", securityLevel: "strict" }
+            : inkMermaidConfig);
           await window.mermaid.run({ nodes: [diagramEl] });
         } catch {
           if (!diagramEl.querySelector("svg")) {
@@ -988,9 +1001,8 @@
   async function renderMermaidBlocks(root) {
     if (!window.mermaid) return;
     
-    // Always sync theme right before parsing
-    const mermaidTheme = document.body.getAttribute('data-theme') === 'light' ? 'default' : 'dark';
-    mermaid.initialize({ startOnLoad: false, theme: mermaidTheme, securityLevel: 'strict' });
+    // Re-initialise right before parsing (Ink tokens are read at call time).
+    mermaid.initialize(getMermaidConfig());
 
     const container = root || document;
     const nodes = container.querySelectorAll(".mermaid:not([data-processed])");
@@ -1013,9 +1025,7 @@
     const blocks = document.querySelectorAll(".mermaid-block");
     if (!blocks.length) return;
 
-    // Force theme initialization
-    const mermaidTheme = document.body.getAttribute('data-theme') === 'light' ? 'default' : 'dark';
-    mermaid.initialize({ startOnLoad: false, theme: mermaidTheme, securityLevel: 'strict' });
+    mermaid.initialize(getMermaidConfig());
 
     const nodesToRun = [];
     blocks.forEach(block => {

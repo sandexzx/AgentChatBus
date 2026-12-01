@@ -38,7 +38,7 @@ body {
 }
 
 body {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--ink-font-sans);
   background: var(--bg-base);
   color: var(--text-1);
   display: flex;
@@ -1396,7 +1396,7 @@ body[data-theme="light"] .thread-item .ti-pin-btn {
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: var(--ink-font-mono);
 }
 
 .cli-session-log__body {
@@ -1404,7 +1404,7 @@ body[data-theme="light"] .thread-item .ti-pin-btn {
   min-height: 0;
   width: 100%;
   max-width: 100%;
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--ink-font-mono);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -2337,7 +2337,7 @@ body[data-theme="light"] .stop-tag {
 }
 
 .bubble-v2 code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--ink-font-mono);
   font-size: 12px;
   background: rgba(255, 255, 255, .06);
   padding: 1px 5px;
@@ -2445,14 +2445,14 @@ body[data-theme="light"] .bubble-v2 code {
 }
 
 .bubble-v2 pre code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: var(--ink-font-mono);
   font-size: 12.5px;
   line-height: 1.5;
   white-space: pre;
 }
 
 .bubble-v2 code.inline-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: var(--ink-font-mono);
   font-size: 12.5px;
   background: var(--bg-input);
   border: 1px solid var(--border-light);
@@ -2491,7 +2491,7 @@ body[data-theme="light"] .bubble-v2 code {
   line-height: 1.45;
   white-space: pre-wrap;
   word-break: break-word;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: var(--ink-font-mono);
 }
 
 /* System event row (centered) */
@@ -3083,7 +3083,7 @@ body[data-theme="light"] .msg-sys-admin-human-note-icon {
 
 .msg-native-card__block[data-kind="command"] .msg-native-card__block-title,
 .msg-native-card__block[data-kind="files"] .msg-native-card__block-title {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: var(--ink-font-mono);
   font-size: 12px;
 }
 
@@ -3267,7 +3267,7 @@ body[data-theme="light"] .msg-sys-admin-human-note-icon {
 }
 
 .msg-native-card__item-value--mono {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: var(--ink-font-mono);
   color: var(--text-1);
 }
 
@@ -3339,7 +3339,7 @@ body[data-theme="light"] .msg-sys-admin-human-note-icon {
   line-height: 1.45;
   white-space: pre-wrap;
   word-break: break-word;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: var(--ink-font-mono);
 }
 
 .msg-native-card__prompts {
@@ -3383,7 +3383,7 @@ body[data-theme="light"] .msg-sys-admin-human-note-icon {
   line-height: 1.45;
   white-space: pre-wrap;
   word-break: break-word;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: var(--ink-font-mono);
 }
 
 .msg-native-card__section[data-kind="placeholder"] .msg-native-card__section-summary,
@@ -5173,7 +5173,7 @@ body[data-theme="light"] #topbar-note-pypi {
 }
 
 .agent-tip-meta code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--ink-font-mono);
   font-size: 11px;
   color: var(--text-1);
 }
@@ -5184,7 +5184,7 @@ body[data-theme="light"] #topbar-note-pypi {
   border-radius: 8px;
   background: var(--bg-input);
   color: var(--text-1);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--ink-font-mono);
   font-size: 11px;
   line-height: 1.45;
   padding: 8px;
@@ -6403,14 +6403,14 @@ body[data-theme="light"] .settings-nav-item.active {
 }
 
 .mermaid-source code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--ink-font-mono);
   color: var(--text-2);
 }
 
 .mermaid-error {
   color: var(--red);
   font-size: 12px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--ink-font-mono);
   white-space: pre-wrap;
   padding: 8px;
   background: rgba(239, 68, 68, .08);

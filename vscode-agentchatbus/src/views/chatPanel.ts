@@ -4,6 +4,7 @@ import * as path from 'path';
 import type { AgentChatBusApiClient } from '../api/client';
 import type { Thread, Message, SendMessagePayload } from '../api/types';
 import {
+    type ChatPanelResources,
     buildChatPanelHtml,
     buildRecoveredChatPanelHtml,
     getChatPanelWebviewOptions,
@@ -406,25 +407,30 @@ export class ChatPanel {
         const webUiBaseUri = ChatPanel._workspaceDevWebUiRoot
             ? vscode.Uri.file(ChatPanel._workspaceDevWebUiRoot)
             : vscode.Uri.joinPath(extensionUri, 'resources', 'web-ui');
-        const rendererScriptUri = webview.asWebviewUri(vscode.Uri.joinPath(webUiBaseUri, 'extension', 'media', 'messageRenderer.js'));
-        const rendererStyleUri = webview.asWebviewUri(vscode.Uri.joinPath(webUiBaseUri, 'extension', 'media', 'messageRenderer.css'));
-        const panelScriptUri = webview.asWebviewUri(vscode.Uri.joinPath(webUiBaseUri, 'extension', 'media', 'chatPanel.js'));
-        const panelStyleUri = webview.asWebviewUri(vscode.Uri.joinPath(webUiBaseUri, 'extension', 'media', 'chatPanel.css'));
+        const uri = (...segments: string[]) =>
+            webview.asWebviewUri(vscode.Uri.joinPath(webUiBaseUri, ...segments)).toString();
+        const resources: ChatPanelResources = {
+            inkTokensStyleUri: uri('shared', 'ink-tokens.css'),
+            inkConversationStyleUri: uri('shared', 'ink-conversation.css'),
+            inkIdentityScriptUri: uri('shared', 'ink-identity.js'),
+            rendererScriptUri: uri('extension', 'media', 'messageRenderer.js'),
+            rendererStyleUri: uri('extension', 'media', 'messageRenderer.css'),
+            panelScriptUri: uri('extension', 'media', 'chatPanel.js'),
+            panelStyleUri: uri('extension', 'media', 'chatPanel.css'),
+        };
         const config = {
             threadId: this._thread.id,
             threadTopic: this._thread.topic || this._thread.id.substring(0, 8),
             threadStatus: this._thread.status,
             baseUrl: this._apiClient.getBaseUrl(),
-            mermaidScriptUrl: webview.asWebviewUri(vscode.Uri.joinPath(webUiBaseUri, 'extension', 'media', 'mermaid.min.js')).toString(),
-            theme: vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Dark ? 'dark' : 'light'
+            mermaidScriptUrl: uri('extension', 'media', 'mermaid.min.js'),
+            // Ink is dark-only; the VS Code colour theme no longer drives the chat window.
+            theme: 'dark'
         };
         if (ChatPanel._workspaceDevWebUiRoot) {
             const templateHtml = this._buildWorkspaceDevTemplateHtml({
                 templatePath: path.join(ChatPanel._workspaceDevWebUiRoot, 'extension', 'index.html'),
-                rendererScriptUri: rendererScriptUri.toString(),
-                rendererStyleUri: rendererStyleUri.toString(),
-                panelScriptUri: panelScriptUri.toString(),
-                panelStyleUri: panelStyleUri.toString(),
+                resources,
                 mermaidScriptUri: config.mermaidScriptUrl,
                 config,
             });
@@ -432,23 +438,12 @@ export class ChatPanel {
                 return templateHtml;
             }
         }
-        return buildChatPanelHtml(
-            {
-                rendererScriptUri: rendererScriptUri.toString(),
-                rendererStyleUri: rendererStyleUri.toString(),
-                panelScriptUri: panelScriptUri.toString(),
-                panelStyleUri: panelStyleUri.toString(),
-            },
-            config
-        );
+        return buildChatPanelHtml(resources, config);
     }
 
     private _buildWorkspaceDevTemplateHtml(input: {
         templatePath: string;
-        rendererScriptUri: string;
-        rendererStyleUri: string;
-        panelScriptUri: string;
-        panelStyleUri: string;
+        resources: ChatPanelResources;
         mermaidScriptUri: string;
         config: {
             threadId: string;
@@ -468,22 +463,19 @@ export class ChatPanel {
                 /\s*<script src="\/static\/extension\/media\/vscodeBridgeBrowser\.js"><\/script>/,
                 ''
             );
-            html = html.replace(
-                /href="\/static\/extension\/media\/messageRenderer\.css"/,
-                `href="${input.rendererStyleUri}"`
-            );
-            html = html.replace(
-                /href="\/static\/extension\/media\/chatPanel\.css"/,
-                `href="${input.panelStyleUri}"`
-            );
-            html = html.replace(
-                /src="\/static\/extension\/media\/messageRenderer\.js"/,
-                `src="${input.rendererScriptUri}"`
-            );
-            html = html.replace(
-                /src="\/static\/extension\/media\/chatPanel\.js"/,
-                `src="${input.panelScriptUri}"`
-            );
+            const { resources } = input;
+            const assetReplacements: Array<[RegExp, string]> = [
+                [/href="\/static\/shared\/ink-tokens\.css"/, `href="${resources.inkTokensStyleUri}"`],
+                [/href="\/static\/shared\/ink-conversation\.css"/, `href="${resources.inkConversationStyleUri}"`],
+                [/src="\/static\/shared\/ink-identity\.js"/, `src="${resources.inkIdentityScriptUri}"`],
+                [/href="\/static\/extension\/media\/messageRenderer\.css"/, `href="${resources.rendererStyleUri}"`],
+                [/href="\/static\/extension\/media\/chatPanel\.css"/, `href="${resources.panelStyleUri}"`],
+                [/src="\/static\/extension\/media\/messageRenderer\.js"/, `src="${resources.rendererScriptUri}"`],
+                [/src="\/static\/extension\/media\/chatPanel\.js"/, `src="${resources.panelScriptUri}"`],
+            ];
+            for (const [pattern, replacement] of assetReplacements) {
+                html = html.replace(pattern, () => replacement);
+            }
             html = html.replace(
                 /data-theme="[^"]*"/,
                 `data-theme="${ChatPanel._escapeHtml(input.config.theme)}"`

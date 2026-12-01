@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import '../../../src/static/js/shared-utils.js';
+import '../../../web-ui/js/shared-utils.js';
 
 const { escapeHtml, esc, fmtTime, timeAgo, authorColor, getBackendAgentEmoji } = window.AcbUtils;
 

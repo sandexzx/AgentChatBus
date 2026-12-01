@@ -1,0 +1,828 @@
+/* ====================================================================================
+   Ink — conversation styles shared by the Web Console and the VS Code thread window.
+   Everything inside the message column; no shell layout.
+   Selectors use ink-* classes only. Legacy classes (msg-row, bubble-v2, message, …) stay
+   in the markup as JS / test hooks and must not be styled here.
+   Requires ink-tokens.css.
+   ==================================================================================== */
+
+/* ---- Feed column (container for narrow-width rules) ---- */
+
+.ink-feed {
+  container: ink-feed / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.ink-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Avatar ---- */
+
+.ink-avatar {
+  width: var(--ink-av);
+  height: var(--ink-av);
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: var(--ink-av-radius);
+  margin-top: 2px;
+  font-size: 0; /* swallow stray text nodes from legacy markup */
+  user-select: none;
+}
+.ink-avatar--agent {
+  background: color-mix(in oklab, var(--c, var(--ink-text-3)) 14%, var(--ink-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c, var(--ink-text-3)) 30%, transparent);
+}
+.ink-avatar__mono {
+  font: 600 var(--ink-av-mono-size) / 1 var(--ink-font-mono);
+  letter-spacing: 0.04em;
+  color: var(--c, var(--ink-text-2));
+}
+.ink-avatar--human {
+  background: var(--ink-raised);
+  color: var(--ink-text-2);
+  box-shadow: inset 0 0 0 1px var(--ink-border-strong);
+}
+.ink-avatar--human .ink-icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---- Message row and card ---- */
+
+.ink-msg {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--ink-av) minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.ink-card {
+  position: relative;
+  min-width: 0;
+  background: var(--ink-surface);
+  border: 1px solid var(--ink-border-soft);
+  border-radius: var(--ink-r-lg);
+  padding: 13px 18px 15px 20px;
+}
+.ink-card--agent::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: var(--ink-stripe-inset, 14px);
+  bottom: var(--ink-stripe-inset, 14px);
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--c, var(--ink-text-3));
+}
+.ink-card--human {
+  background: var(--ink-raised);
+  border-color: var(--ink-border-human);
+}
+.ink-card--to-you {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink-accent) 42%, transparent);
+}
+
+/* ---- Meta line ---- */
+
+.ink-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+  margin-bottom: 6px;
+  min-width: 0;
+}
+.ink-meta__name {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-text);
+}
+.ink-meta__sub {
+  min-width: 0;
+  flex: 0 1000 auto; /* shrinks before the name */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--ink-text-3);
+}
+.ink-meta__tag {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font: 500 10.5px / 1.5 var(--ink-font-mono);
+  color: var(--ink-text-2);
+  background: var(--ink-raised);
+  border-radius: var(--ink-r-sm);
+  padding: 0 6px;
+}
+.ink-meta__tag--accent {
+  color: var(--ink-accent);
+  background: color-mix(in oklab, var(--ink-accent) 12%, transparent);
+}
+.ink-meta__tag--danger {
+  color: var(--ink-danger-text);
+  background: color-mix(in oklab, var(--ink-danger) 16%, transparent);
+}
+.ink-meta__tag--info {
+  color: var(--ink-info);
+  background: color-mix(in oklab, var(--ink-info) 14%, transparent);
+}
+.ink-meta__edited {
+  flex: 0 0 auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: 400 11.5px var(--ink-font-mono);
+  color: var(--ink-text-3);
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.ink-meta__edited:hover {
+  color: var(--ink-text-2);
+}
+.ink-meta__stamp {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding-left: 8px;
+  white-space: nowrap;
+  font: 400 11.5px var(--ink-font-mono);
+  color: var(--ink-text-3);
+}
+
+@container ink-feed (max-width: 480px) {
+  .ink-meta__sub {
+    display: none;
+  }
+}
+@container ink-feed (max-width: 420px) {
+  /* tags drop to their own line instead of pushing the stamp out */
+  .ink-meta__tag,
+  .ink-meta__edited {
+    order: 10;
+  }
+  .ink-meta__stamp {
+    order: 5;
+  }
+}
+
+/* ---- Reply quote ---- */
+
+.ink-quote {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 10px;
+  padding: 1px 0 1px 10px;
+  border: 0;
+  border-left: 2px solid var(--ink-border-strong);
+  background: none;
+  font: 400 13px / 1.5 var(--ink-font-sans);
+  color: var(--ink-text-3);
+  text-align: left;
+}
+button.ink-quote {
+  cursor: pointer;
+}
+button.ink-quote:hover {
+  border-left-color: var(--ink-text-3);
+}
+.ink-quote__author {
+  flex: 0 0 auto;
+  font-weight: 500;
+  color: var(--ink-text-2);
+  white-space: nowrap;
+}
+.ink-quote__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Body (markdown) ---- */
+
+.ink-body {
+  font-size: 14.5px;
+  line-height: 1.68;
+  color: var(--ink-text);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ink-body > :first-child {
+  margin-top: 0;
+}
+.ink-body > :last-child {
+  margin-bottom: 0;
+}
+.ink-body p {
+  margin: 0 0 10px;
+}
+.ink-body p:last-child {
+  margin-bottom: 0;
+}
+.ink-body h1,
+.ink-body h2,
+.ink-body h3,
+.ink-body h4,
+.ink-body h5,
+.ink-body h6 {
+  margin: 16px 0 8px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-text);
+  letter-spacing: -0.005em;
+}
+.ink-body h1 { font-size: 16px; }
+.ink-body h2 { font-size: 15px; }
+.ink-body h3 { font-size: 14.5px; }
+.ink-body h4,
+.ink-body h5,
+.ink-body h6 { font-size: 14px; }
+.ink-body h1,
+.ink-body h2 {
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink-border-soft);
+}
+.ink-body ul,
+.ink-body ol {
+  margin: 4px 0 10px;
+  padding-left: 22px;
+}
+.ink-body li {
+  margin: 3px 0;
+}
+.ink-body li::marker {
+  color: var(--ink-text-3);
+}
+.ink-body strong {
+  font-weight: 600;
+}
+.ink-body em {
+  font-style: italic;
+}
+.ink-body del {
+  color: var(--ink-text-3);
+}
+.ink-body a {
+  color: var(--ink-accent);
+  text-decoration: none;
+}
+.ink-body a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ink-body blockquote {
+  margin: 10px 0;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--ink-border-strong);
+  color: var(--ink-text-2);
+}
+.ink-body hr {
+  margin: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--ink-border-soft);
+}
+.ink-body img {
+  max-width: 100%;
+}
+
+/* inline code */
+.ink-body code {
+  font: 400 0.86em var(--ink-font-mono);
+  background: var(--ink-raised);
+  color: var(--ink-code-inline);
+  border-radius: var(--ink-r-sm);
+  padding: 1px 5px;
+}
+.ink-card--human .ink-body code {
+  background: var(--ink-code-inline-bg-human);
+}
+
+/* code blocks */
+.ink-body pre {
+  margin: 10px 0;
+  padding: 12px 14px;
+  background: var(--ink-code-bg);
+  border: 1px solid var(--ink-code-border);
+  border-radius: var(--ink-r-md);
+  overflow: auto;
+}
+.ink-body pre code {
+  display: block;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-code-text);
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.ink-body .code-block {
+  position: relative;
+  margin: 10px 0;
+}
+.ink-body .code-block > pre {
+  margin: 0;
+}
+.ink-body .code-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--ink-border);
+  border-radius: 6px;
+  background: var(--ink-raised);
+  color: var(--ink-text-2);
+  font: 500 11px var(--ink-font-mono);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.ink-body .code-block:hover .code-copy,
+.ink-body .code-copy:focus-visible {
+  opacity: 1;
+}
+.ink-body .code-copy:hover {
+  background: var(--ink-raised-hover);
+  color: var(--ink-text);
+}
+@media (hover: none) {
+  .ink-body .code-copy {
+    opacity: 0.8;
+  }
+}
+
+/* tables */
+.ink-body table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 10px 0;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.ink-body th,
+.ink-body td {
+  padding: 6px 12px;
+  border: 1px solid var(--ink-border-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.ink-body th {
+  background: var(--ink-raised);
+  font-weight: 600;
+  color: var(--ink-text);
+  white-space: nowrap;
+}
+
+/* mentions */
+.ink-body .mention-pill-sent,
+.ink-mention {
+  color: var(--c, var(--ink-accent));
+  background: color-mix(in oklab, var(--c, var(--ink-accent)) 14%, transparent);
+  border-radius: var(--ink-r-sm);
+  padding: 0 4px;
+  font-weight: 500;
+}
+
+/* images attached to a message */
+.ink-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.ink-images img {
+  display: block;
+  max-width: min(100%, 360px);
+  max-height: 280px;
+  border-radius: var(--ink-r-md);
+  border: 1px solid var(--ink-border-soft);
+  object-fit: contain;
+  background: var(--ink-code-bg);
+  cursor: zoom-in;
+}
+
+/* mermaid */
+.ink-body .mermaid-block {
+  margin: 10px 0;
+  border: 1px solid var(--ink-border-soft);
+  border-radius: var(--ink-r-md);
+  background: var(--ink-surface);
+  overflow: hidden;
+}
+.ink-body .mermaid-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 6px;
+  border-bottom: 1px solid var(--ink-border-soft);
+  background: var(--ink-bg);
+}
+.ink-body .mermaid-btn {
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--ink-border);
+  border-radius: 6px;
+  background: var(--ink-raised);
+  color: var(--ink-text-2);
+  font: 500 11px var(--ink-font-mono);
+  cursor: pointer;
+}
+.ink-body .mermaid-btn:hover {
+  background: var(--ink-raised-hover);
+  color: var(--ink-text);
+}
+.ink-body .mermaid-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ink-body .mermaid {
+  padding: 14px;
+  overflow-x: auto;
+  text-align: center;
+  background: var(--ink-surface);
+  color: var(--ink-text);
+}
+.ink-body .mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+.ink-body .mermaid-source {
+  border-top: 1px solid var(--ink-border-soft);
+}
+.ink-body .mermaid-source pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.ink-body .mermaid.mermaid-error {
+  text-align: left;
+  white-space: pre-wrap;
+  font: 400 12.5px / 1.6 var(--ink-font-mono);
+  color: var(--ink-danger-text);
+  background: color-mix(in oklab, var(--ink-danger) 9%, var(--ink-bg));
+}
+
+/* ---- Reactions ---- */
+
+.ink-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.ink-reactions:empty {
+  display: none;
+}
+.ink-reaction {
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid var(--ink-border);
+  border-radius: 999px;
+  background: var(--ink-bg);
+  font: 500 11.5px var(--ink-font-mono);
+  color: var(--ink-text-2);
+  cursor: pointer;
+}
+.ink-reaction:hover {
+  border-color: var(--ink-border-strong);
+  color: var(--ink-text);
+}
+.ink-reaction--mine {
+  border-color: color-mix(in oklab, var(--ink-accent) 55%, transparent);
+  color: var(--ink-text);
+}
+
+/* ---- Hover / focus action toolbar ---- */
+
+.ink-actions {
+  position: absolute;
+  top: -14px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--ink-border);
+  border-radius: var(--ink-r-md);
+  background: var(--ink-raised);
+  box-shadow: var(--ink-shadow-pop);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.ink-msg:hover .ink-actions,
+.ink-msg:focus-within .ink-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+.ink-action {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-text-2);
+  cursor: pointer;
+}
+.ink-action:hover {
+  background: var(--ink-raised-hover);
+  color: var(--ink-text);
+}
+.ink-action .ink-icon {
+  width: 15px;
+  height: 15px;
+}
+.ink-action--done {
+  color: var(--ink-success);
+}
+@media (hover: none) {
+  .ink-actions {
+    opacity: 0.85;
+    pointer-events: auto;
+  }
+}
+@container ink-feed (max-width: 420px) {
+  .ink-actions {
+    right: 8px;
+  }
+}
+
+/* ---- Edit mode ---- */
+
+.ink-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ink-edit textarea {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--ink-border-strong);
+  border-radius: var(--ink-r-md);
+  background: var(--ink-bg);
+  color: var(--ink-text);
+  font: 400 14px / 1.6 var(--ink-font-sans);
+}
+.ink-edit textarea:focus {
+  border-color: var(--ink-accent);
+  outline: none;
+}
+.ink-edit__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---- Buttons used inside the conversation (edit, dialogs in the feed) ---- */
+
+.ink-btn {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: var(--ink-r-md);
+  font: 500 13px var(--ink-font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ink-btn--primary {
+  border: 0;
+  background: var(--ink-accent);
+  color: var(--ink-accent-fg);
+  font-weight: 600;
+}
+.ink-btn--primary:hover {
+  background: var(--ink-accent-hover);
+}
+.ink-btn--secondary {
+  border: 1px solid var(--ink-border-strong);
+  background: var(--ink-raised);
+  color: var(--ink-text);
+}
+.ink-btn--secondary:hover {
+  background: var(--ink-raised-hover);
+}
+
+/* ---- System line, alert, day divider, typing ---- */
+
+.ink-sys {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  font: 400 11.5px / 1.5 var(--ink-font-mono);
+  color: var(--ink-text-3);
+  text-align: center;
+}
+.ink-sys .ink-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.ink-alert {
+  margin-left: calc(var(--ink-av) + 12px);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--ink-danger) 9%, var(--ink-bg));
+  border: 1px solid color-mix(in oklab, var(--ink-danger) 32%, transparent);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-danger-text);
+}
+.ink-alert > .ink-icon {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: var(--ink-danger);
+}
+.ink-alert__text {
+  flex: 1;
+  min-width: 0;
+}
+.ink-alert code {
+  font: 400 0.9em var(--ink-font-mono);
+  background: color-mix(in oklab, var(--ink-danger) 14%, var(--ink-bg));
+  color: var(--ink-danger-text);
+  border-radius: var(--ink-r-sm);
+  padding: 1px 5px;
+}
+.ink-alert .ink-meta__stamp {
+  color: color-mix(in oklab, var(--ink-danger-text) 60%, var(--ink-text-3));
+}
+.ink-alert--info {
+  background: color-mix(in oklab, var(--ink-info) 8%, var(--ink-bg));
+  border-color: color-mix(in oklab, var(--ink-info) 28%, transparent);
+  color: var(--ink-text);
+}
+.ink-alert--info > .ink-icon {
+  color: var(--ink-info);
+}
+.ink-alert--info code {
+  background: color-mix(in oklab, var(--ink-info) 14%, var(--ink-bg));
+  color: var(--ink-text);
+}
+.ink-alert--info .ink-meta__stamp {
+  color: var(--ink-text-3);
+}
+
+.ink-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 500 11px var(--ink-font-mono);
+  color: var(--ink-text-3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ink-day::before,
+.ink-day::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--ink-border-soft);
+}
+
+.ink-typing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: calc(var(--ink-av) + 12px);
+  font-size: 12.5px;
+  color: var(--ink-text-3);
+}
+.ink-typing__dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.ink-typing__dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink-text-3);
+  animation: ink-typing-blink 1.4s infinite both;
+}
+.ink-typing__dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.ink-typing__dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes ink-typing-blink {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+
+/* ---- System prompt (seq 0) ---- */
+
+.ink-sysprompt {
+  border: 1px solid var(--ink-border-soft);
+  border-radius: var(--ink-r-lg);
+  background: var(--ink-surface);
+  overflow: hidden;
+}
+.ink-sysprompt__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: var(--ink-text-2);
+  font: 500 12px var(--ink-font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+.ink-sysprompt__head:hover {
+  color: var(--ink-text);
+}
+.ink-sysprompt__body {
+  padding: 4px 18px 16px;
+  border-top: 1px solid var(--ink-border-soft);
+}
+
+/* ---- Search and jump states ---- */
+
+.ink-msg.search-hit .ink-card {
+  border-color: color-mix(in oklab, var(--ink-accent) 50%, transparent);
+}
+.ink-msg.search-current .ink-card,
+.ink-msg.search-hit.nav-active .ink-card {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--ink-accent);
+}
+.ink-msg.search-dim {
+  opacity: 0.45;
+}
+.ink-msg.ink-jump .ink-card {
+  animation: ink-jump 1.2s ease-out;
+}
+@keyframes ink-jump {
+  0% { box-shadow: 0 0 0 2px var(--ink-accent); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
+
+/* ---- Navigation minimap (both UIs) ---- */
+
+.ink-nav-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c, var(--ink-text-3));
+  display: block;
+}
+.ink-nav-dot--human {
+  background: var(--ink-text-2);
+}
+.nav-active > .ink-nav-dot {
+  width: 10px;
+  height: 10px;
+  box-shadow: 0 0 0 2px var(--ink-bg), 0 0 0 3px var(--ink-accent);
+}
