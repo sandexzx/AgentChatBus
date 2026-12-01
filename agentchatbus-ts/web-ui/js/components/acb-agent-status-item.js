@@ -18,7 +18,6 @@
       if (!this._data) return;
 
       const {
-        avatarEmoji,
         label,
         state,
         stateText,
@@ -27,8 +26,6 @@
         isLongOffline,
         compressedChar,
         escapeHtml,
-        skills,
-        stateEmoji,
         isStdio,
         tooltipText,
       } = this._data;
@@ -36,48 +33,50 @@
       const esc = typeof escapeHtml === "function" ? escapeHtml : (v) => String(v ?? "");
       const stateLower = String(state ?? "").trim().toLowerCase();
       const resolvedStateText = String(stateText ?? state ?? "").trim();
+      const displayLabel = String(label || "Agent").trim() || "Agent";
 
-      const isDarkTheme = document.body.getAttribute('data-theme') !== 'light';
-      const styles = window.AcbUtils ? window.AcbUtils.getEmojiStyledBackground(avatarEmoji, isDarkTheme) : { bg: 'transparent', border: 'transparent' };
-      const avatarBg = styles.bg;
-      const avatarBorder = styles.border;
+      const ink = window.AcbInk;
+      const agentId = this._data.agentId || this.dataset.agentId || "";
+      const key = ink ? ink.agentKey(agentId, displayLabel) : displayLabel.toLowerCase();
+      const colorIndex = typeof window.AcbInkPrimaryColorFor === "function"
+        ? window.AcbInkPrimaryColorFor(key)
+        : (ink ? ink.globalColorIndex(key) : 0);
+      const colorVar = ink ? ink.colorVar(colorIndex) : "var(--ink-text-2)";
+      const mono = ink ? ink.monogram(displayLabel) : displayLabel.slice(0, 2).toUpperCase();
 
       this.className = "agent-status-item";
       this.dataset.state = stateLower;
 
-      // Long-offline compact mode (>1hr offline)
+      const isOffline = stateLower === "offline" || stateLower === "disconnected";
+      const dotClass = isOffline
+        ? "ink-asi__dot ink-asi__dot--offline"
+        : (stateLower === "connecting" || stateLower === "starting")
+          ? "ink-asi__dot ink-asi__dot--pending"
+          : "ink-asi__dot ink-asi__dot--online";
+
       if (isLongOffline) {
         const compactTitle = compressedChar === "∞"
           ? "Offline since unknown time"
           : `Offline ${offlineDisplay || compressedChar}`;
         this.innerHTML = `
-          <div class="agent-status-item agent-status-item--compact" title="${esc(compactTitle)}">
-            <div class="asi-avatar-wrap asi-avatar-wrap--compact">
-              <div class="asi-avatar asi-avatar--sm" style="background:${avatarBg}; border: 1px solid ${avatarBorder};">${avatarEmoji}</div>
-              ${isAdministrator ? '<span class="asi-admin-badge" aria-label="Administrator">👑</span>' : ''}
-            </div>
-            <span class="asi-state-emoji">${stateEmoji}</span>
+          <div class="agent-status-item agent-status-item--compact ink-asi ink-asi--compact" title="${esc(compactTitle)}">
+            <span class="ink-asi__mono" style="--c: ${esc(colorVar)}">${esc(mono)}</span>
+            <span class="${dotClass}" aria-hidden="true"></span>
+            <span class="ink-asi__name">${esc(displayLabel)}</span>
+            ${isAdministrator ? '<span class="ink-asi__admin" aria-label="Administrator">admin</span>' : ''}
           </div>
         `;
         return;
       }
 
-      // Normal card: 48x48 avatar on left, 24x48 status panel on right
-      const isOffline = stateLower === "offline" || stateLower === "disconnected";
-      const transportIcon = isOffline
-        ? `<span class="asi-transport-emoji">❔</span>`
-        : isStdio
-          ? `<span class="asi-transport-emoji">✡️</span>`
-          : `<span class="asi-transport-emoji">🌟</span>`;
-
+      const transportLabel = isOffline ? "offline" : (isStdio ? "stdio" : "sse");
       this.innerHTML = `
-        <div class="asi-avatar-wrap">
-          <div class="asi-avatar" style="background:${avatarBg}; border: 1px solid ${avatarBorder};" data-tooltip="${esc(tooltipText || resolvedStateText || state)}">${avatarEmoji}</div>
-          ${isAdministrator ? '<span class="asi-admin-badge" aria-label="Administrator">👑</span>' : ''}
-        </div>
-        <div class="asi-status-panel">
-          <div class="asi-status-box" data-tooltip="${esc(resolvedStateText || state || 'unknown')}">${stateEmoji}</div>
-          <div class="asi-transport-box" data-tooltip="${isOffline ? 'Connection unknown' : isStdio ? 'Stdio connection' : 'SSE connection'}">${transportIcon}</div>
+        <div class="ink-asi" data-tooltip="${esc(tooltipText || resolvedStateText || state)}">
+          <span class="ink-asi__mono" style="--c: ${esc(colorVar)}">${esc(mono)}</span>
+          <span class="${dotClass}" aria-hidden="true"></span>
+          <span class="ink-asi__name">${esc(displayLabel)}</span>
+          <span class="ink-asi__transport">${esc(transportLabel)}</span>
+          ${isAdministrator ? '<span class="ink-asi__admin" aria-label="Administrator">admin</span>' : ''}
         </div>
       `;
 

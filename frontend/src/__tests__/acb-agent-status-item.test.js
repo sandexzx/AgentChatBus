@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import '../../../web-ui/shared/ink-identity.js';
 import '../../../web-ui/js/components/acb-agent-status-item.js';
 
 describe('acb-agent-status-item', () => {
@@ -13,10 +14,9 @@ describe('acb-agent-status-item', () => {
     document.body.innerHTML = '';
   });
 
-  it('renders avatar, status, and default SSE transport indicator', () => {
+  it('renders monogram, presence dot, and default SSE transport indicator', () => {
     const testData = {
-      avatarEmoji: '😊',
-      stateEmoji: '🟢',
+      agentId: 'agent-a',
       label: 'Agent A',
       state: 'online',
       offlineDisplay: '',
@@ -26,16 +26,15 @@ describe('acb-agent-status-item', () => {
 
     element.setData(testData);
 
-    expect(element.innerHTML).toContain('😊');
-    expect(element.innerHTML).toContain('🟢');
-    expect(element.innerHTML).toContain('🌟');
+    expect(element.querySelector('.ink-asi__mono')?.textContent).toBe('AA');
+    expect(element.querySelector('.ink-asi__dot--online')).not.toBeNull();
+    expect(element.querySelector('.ink-asi__transport')?.textContent).toBe('sse');
     expect(element.dataset.state).toBe('online');
   });
 
   it('renders compact offline mode with a descriptive title', () => {
     const testData = {
-      avatarEmoji: '😊',
-      stateEmoji: '⚪',
+      agentId: 'agent-a',
       label: 'Agent A',
       state: 'offline',
       isLongOffline: true,
@@ -48,13 +47,12 @@ describe('acb-agent-status-item', () => {
     const compactCard = element.querySelector('.agent-status-item--compact');
     expect(compactCard).not.toBeNull();
     expect(compactCard.title).toContain('Offline A');
-    expect(element.innerHTML).toContain('⚪');
+    expect(element.querySelector('.ink-asi__dot--offline')).not.toBeNull();
   });
 
   it('renders stdio transport indicator when requested', () => {
     const testData = {
-      avatarEmoji: '😊',
-      stateEmoji: '🟢',
+      agentId: 'agent-a',
       label: 'Agent A',
       state: 'online',
       offlineDisplay: '',
@@ -65,6 +63,6 @@ describe('acb-agent-status-item', () => {
 
     element.setData(testData);
 
-    expect(element.innerHTML).toContain('✡️');
+    expect(element.querySelector('.ink-asi__transport')?.textContent).toBe('stdio');
   });
 });

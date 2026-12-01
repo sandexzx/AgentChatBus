@@ -48,10 +48,11 @@
     rows.forEach((row) => {
       const seq = row.getAttribute("data-seq");
       const authorId = row.getAttribute("data-author-id") || "unknown";
+      const isHuman = row.getAttribute("data-is-human") === "1";
 
-      // Emoji from avatar
-      const avatarEl = row.querySelector(".msg-avatar");
-      const emoji = avatarEl ? avatarEl.textContent.trim() : "💬";
+      // Author colour from card/avatar custom property (--c)
+      const cardOrAvatar = row.querySelector(".ink-card") || row.querySelector(".ink-avatar");
+      const colorExpr = cardOrAvatar ? cardOrAvatar.style.getPropertyValue("--c").trim() : "";
 
       // Author name
       const authorNameEl = row.querySelector(".msg-author-label");
@@ -60,8 +61,11 @@
       // Timestamp
       const timeEl = row.querySelector(".msg-time-label");
       const rawTime = timeEl ? timeEl.textContent.trim() : "";
-      // Keep only the time part (strip "seq N " prefix)
-      const timeLabel = rawTime.replace(/^seq\s*\d+\s*/i, "").trim();
+      // Keep only the time part (strip "#seq · " or "seq N " prefix)
+      const timeLabel = rawTime
+        .replace(/^#\d+\s*·\s*/i, "")
+        .replace(/^seq\s*\d+\s*/i, "")
+        .trim();
 
       const entry = document.createElement("button");
       entry.className = "nav-entry";
@@ -70,8 +74,9 @@
       entry.setAttribute("title", `${authorName}${timeLabel ? " · " + timeLabel : ""} (seq ${seq})`);
       entry.setAttribute("aria-label", `Jump to message ${seq} from ${authorName}`);
 
+      const dotStyle = !isHuman && colorExpr ? ` style="--c: ${_esc(colorExpr)}"` : "";
       entry.innerHTML =
-        `<span class="nav-entry-emoji">${emoji}</span>` +
+        `<span class="ink-nav-dot${isHuman ? " ink-nav-dot--human" : ""}"${dotStyle} aria-hidden="true"></span>` +
         `<span class="nav-entry-meta">` +
           `<span class="nav-entry-name">${_esc(authorName)}</span>` +
           (timeLabel ? `<span class="nav-entry-time">${_esc(timeLabel)}</span>` : "") +
@@ -104,7 +109,10 @@
       entries.forEach((e) => {
         const seq = e.target.getAttribute("data-seq");
         const entry = sidebar.querySelector(`.nav-entry[data-seq="${seq}"]`);
-        if (entry) entry.classList.toggle("nav-entry-active", e.isIntersecting);
+        if (entry) {
+          entry.classList.toggle("nav-entry-active", e.isIntersecting);
+          entry.classList.toggle("nav-active", e.isIntersecting);
+        }
       });
     }, { root: messagesEl, threshold: 0.3 });
 

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import '../../../web-ui/shared/ink-identity.js';
 import '../../../web-ui/js/components/acb-thread-item.js';
 
 describe('acb-thread-item', () => {
@@ -30,10 +31,11 @@ describe('acb-thread-item', () => {
 
     const pinBtn = element.querySelector('.ti-pin-btn');
     expect(pinBtn).not.toBeNull();
-    expect(pinBtn.textContent).toBe('📌');
+    expect(pinBtn.classList.contains('is-pinned')).toBe(true);
+    expect(pinBtn.querySelector('svg')).not.toBeNull();
   });
 
-  it('renders numeric waiting-agent badges instead of emoji', () => {
+  it('renders monogram waiting-agent badges instead of emoji', () => {
     element.setData({
       thread: {
         id: 'thread-2',
@@ -54,7 +56,7 @@ describe('acb-thread-item', () => {
     });
 
     const badges = Array.from(element.querySelectorAll('.ti-waiting-agent')).map((node) => node.textContent.trim());
-    expect(badges).toEqual(['1', '2', '3', '+1']);
+    expect(badges).toEqual(['AL', 'BE', 'GA', '+1']);
     expect(element.innerHTML).not.toContain('🤖');
     expect(element.innerHTML).not.toContain('🧠');
   });

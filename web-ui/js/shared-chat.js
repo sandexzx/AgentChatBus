@@ -551,21 +551,29 @@
     if (!box) {
       return null;
     }
-    const color = String(identity.color || "var(--accent)").trim() || "var(--accent)";
-    const avatarEmoji = String(identity.avatarEmoji || "🤖").trim() || "🤖";
     const authorLabel = String(identity.authorLabel || session?.participant_display_name || "Agent").trim() || "Agent";
     const authorId = String(identity.authorId || session?.participant_agent_id || session?.id || "").trim();
+    const ink = window.AcbInk;
+    const key = ink ? ink.agentKey(authorId, authorLabel) : (authorId || authorLabel.toLowerCase());
+    const colorIndex = typeof window.AcbInkPrimaryColorFor === "function"
+      ? window.AcbInkPrimaryColorFor(key)
+      : (ink ? ink.globalColorIndex(key) : 0);
+    const colorVar = ink ? ink.colorVar(colorIndex) : "var(--ink-accent)";
+    const avatarMarkup = ink
+      ? ink.avatarHtml({ kind: "agent", name: authorLabel, colorIndex, className: "msg-avatar" })
+      : `<div class="msg-avatar ink-avatar ink-avatar--agent"><span class="ink-avatar__mono">AG</span></div>`;
+
     const row = document.createElement("div");
-    row.className = "msg-row msg-row-left msg-row-cli-native-pending";
+    row.className = "msg-row msg-row-left msg-row-cli-native-pending ink-msg";
     row.dataset.threadId = String(session?.thread_id || "").trim();
     row.dataset.sessionId = String(session?.id || "").trim();
     row.dataset.authorId = authorId;
     row.innerHTML = `
-      <div class="msg-avatar" style="background:${escapeHtml(color)}22;color:${escapeHtml(color)};border:1px solid ${escapeHtml(color)}44">${escapeHtml(avatarEmoji)}</div>
-      <div class="msg-col">
-        <div class="msg-header">
-          <span class="msg-author-label" style="color:${escapeHtml(color)}">${escapeHtml(authorLabel)}</span>
-          <span class="msg-time-label">connected</span>
+      ${avatarMarkup}
+      <div class="msg-col ink-card ink-card--agent" style="--c: ${escapeHtml(colorVar)}">
+        <div class="msg-header ink-meta">
+          <span class="msg-author-label ink-meta__name">${escapeHtml(authorLabel)}</span>
+          <span class="msg-time-label ink-meta__stamp">connected</span>
         </div>
       </div>
     `;

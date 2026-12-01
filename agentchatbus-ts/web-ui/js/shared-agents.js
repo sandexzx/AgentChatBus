@@ -251,6 +251,7 @@
 
       const item = document.createElement("acb-agent-status-item");
       item.setData({
+        agentId: currentAgentId,
         avatarEmoji,
         stateEmoji,
         label,

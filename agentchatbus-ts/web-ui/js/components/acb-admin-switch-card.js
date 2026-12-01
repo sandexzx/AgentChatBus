@@ -130,16 +130,8 @@
       this.className = "msg-sys-admin-card";
       this.setAttribute("data-seq", String(message.seq ?? ""));
 
-      const currentAdminEmoji = this._resolveAgentEmoji(
-        meta.current_admin_id,
-        meta.current_admin_emoji || "👑",
-      ) || "👑";
-      const candidateAdminEmoji = this._resolveAgentEmoji(
-        meta.candidate_admin_id,
-        meta.candidate_admin_emoji || "🤖",
-      ) || "🤖";
-      const currentBadge = `${currentAdminEmoji} ${meta.current_admin_name || meta.current_admin_id || "Unknown"}`;
-      const candidateBadge = `${candidateAdminEmoji} ${meta.candidate_admin_name || meta.candidate_admin_id || "Unknown"}`;
+      const currentBadge = String(meta.current_admin_name || meta.current_admin_id || "Unknown");
+      const candidateBadge = String(meta.candidate_admin_name || meta.candidate_admin_id || "Unknown");
 
       const defaultButtons = isTakeoverCard
         ? [

@@ -321,47 +321,27 @@
   <style>
     :root {
       color-scheme: dark;
-      --viewer-bg: #0b1220;
-      --viewer-panel: #111a2c;
-      --viewer-panel-2: #172136;
-      --viewer-border: rgba(148, 163, 184, 0.24);
-      --viewer-text: #e2e8f0;
-      --viewer-text-muted: #94a3b8;
-      --viewer-btn-bg: rgba(30, 41, 59, 0.88);
-      --viewer-btn-hover: rgba(37, 99, 235, 0.18);
-      --viewer-btn-active: rgba(37, 99, 235, 0.3);
-      --viewer-btn-active-border: rgba(96, 165, 250, 0.85);
-      --viewer-canvas: #0f172a;
-      --viewer-canvas-shell: rgba(15, 23, 42, 0.72);
-      --viewer-source-bg: rgba(15, 23, 42, 0.78);
-      --viewer-shadow: 0 28px 80px rgba(2, 6, 23, 0.45);
-    }
-
-    body[data-theme="light"] {
-      color-scheme: light;
-      --viewer-bg: #edf3fb;
-      --viewer-panel: rgba(255, 255, 255, 0.92);
-      --viewer-panel-2: #f8fbff;
-      --viewer-border: rgba(148, 163, 184, 0.35);
-      --viewer-text: #0f172a;
-      --viewer-text-muted: #475569;
-      --viewer-btn-bg: rgba(226, 232, 240, 0.95);
-      --viewer-btn-hover: rgba(59, 130, 246, 0.14);
-      --viewer-btn-active: rgba(59, 130, 246, 0.18);
-      --viewer-btn-active-border: rgba(37, 99, 235, 0.75);
-      --viewer-canvas: #ffffff;
-      --viewer-canvas-shell: rgba(248, 250, 252, 0.88);
-      --viewer-source-bg: #f8fafc;
-      --viewer-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
+      --viewer-bg: #171614;
+      --viewer-panel: #1f1d1a;
+      --viewer-panel-2: #272421;
+      --viewer-border: #34302b;
+      --viewer-text: #e8e2d9;
+      --viewer-text-muted: #91897e;
+      --viewer-btn-bg: #272421;
+      --viewer-btn-hover: #2e2a26;
+      --viewer-btn-active: rgba(212, 161, 90, 0.16);
+      --viewer-btn-active-border: #d4a15a;
+      --viewer-canvas: #1f1d1a;
+      --viewer-canvas-shell: #171614;
+      --viewer-source-bg: #141311;
+      --viewer-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; }
     html, body { margin: 0; min-height: 100%; }
     body {
-      font-family: Inter, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at top, rgba(59, 130, 246, 0.12), transparent 28%),
-        linear-gradient(180deg, var(--viewer-bg), color-mix(in srgb, var(--viewer-bg) 85%, #000000 15%));
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      background: var(--viewer-bg);
       color: var(--viewer-text);
       padding: 24px;
     }
@@ -371,10 +351,9 @@
       margin: 0 auto;
       background: var(--viewer-panel);
       border: 1px solid var(--viewer-border);
-      border-radius: 18px;
+      border-radius: 12px;
       box-shadow: var(--viewer-shadow);
       overflow: hidden;
-      backdrop-filter: blur(16px);
     }
 
     .viewer-toolbar {
@@ -511,27 +490,11 @@
     }
   </style>
 </head>
-<body data-theme="${safeTheme}">
+<body data-theme="dark">
   <div class="viewer-shell">
     <div class="viewer-toolbar">
       <div class="viewer-title">Mermaid Diagram Viewer</div>
       <div class="viewer-actions">
-        <button type="button" id="viewer-theme-toggle" class="viewer-btn" aria-label="Switch theme">
-          <svg id="viewer-theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-          <svg id="viewer-theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
         <button type="button" id="viewer-orientation-toggle" class="viewer-btn">Vertical</button>
         <button type="button" id="viewer-copy" class="viewer-btn">Copy</button>
         <button type="button" id="viewer-source-toggle" class="viewer-btn">Source</button>
@@ -552,9 +515,6 @@
         window.AcbTooltip.init();
       }
 
-      const themeToggleBtn = document.getElementById("viewer-theme-toggle");
-      const themeIconSun = document.getElementById("viewer-theme-icon-sun");
-      const themeIconMoon = document.getElementById("viewer-theme-icon-moon");
       const sourceToggleBtn = document.getElementById("viewer-source-toggle");
       const copyBtn = document.getElementById("viewer-copy");
       const orientationToggleBtn = document.getElementById("viewer-orientation-toggle");
@@ -628,30 +588,15 @@
         setTooltip(orientationToggleBtn, getOrientationTooltip(currentCode));
       }
 
-      function refreshThemeButton() {
-        const isLight = document.body.getAttribute("data-theme") === "light";
-        if (themeIconSun) themeIconSun.style.display = isLight ? "none" : "";
-        if (themeIconMoon) themeIconMoon.style.display = isLight ? "" : "none";
-        const tooltip = isLight ? "Switch viewer to dark theme" : "Switch viewer to light theme";
-        themeToggleBtn.title = tooltip;
-        themeToggleBtn.setAttribute("aria-label", tooltip);
-        setTooltip(themeToggleBtn, tooltip);
-      }
-
       async function renderDiagram() {
         sourceCodeEl.textContent = currentCode;
         refreshButtons();
-        refreshThemeButton();
         diagramEl.classList.remove("viewer-error");
         diagramEl.innerHTML = "";
         diagramEl.textContent = currentCode;
         diagramEl.removeAttribute("data-processed");
         try {
-          // TODO(ink phase 5): the viewer's light toggle still maps to mermaid's stock theme.
-          const isLightViewer = document.body.getAttribute("data-theme") === "light";
-          window.mermaid.initialize(isLightViewer
-            ? { startOnLoad: false, theme: "default", securityLevel: "strict" }
-            : inkMermaidConfig);
+          window.mermaid.initialize(inkMermaidConfig);
           await window.mermaid.run({ nodes: [diagramEl] });
         } catch {
           if (!diagramEl.querySelector("svg")) {
@@ -700,12 +645,6 @@
         await renderDiagram();
       });
 
-      themeToggleBtn.addEventListener("click", async () => {
-        const nextTheme = document.body.getAttribute("data-theme") === "light" ? "dark" : "light";
-        document.body.setAttribute("data-theme", nextTheme);
-        await renderDiagram();
-      });
-
       copyBtn.addEventListener("click", async () => {
         const ok = await copyCurrentCode();
         flashButton(copyBtn, ok ? "Copied" : "Failed");
@@ -739,8 +678,9 @@
     return true;
   }
 
-  function renderMessageContent(containerEl, rawText, metadata = null) {
+  function renderMessageContent(containerEl, rawText, metadata = null, options = null) {
     containerEl.textContent = "";
+    const mentionColor = options && typeof options.mentionColor === "function" ? options.mentionColor : null;
     const tokens = tokenizeMessage(rawText);
 
     // Parse mentions from metadata for the pill-rendering logic
@@ -971,8 +911,9 @@
                 const matchedLabel = match[1];
                 const mid = labelToId[matchedLabel];
                 const pill = document.createElement('span');
-                pill.className = 'mention-pill-sent';
-                pill.style.cssText = 'background: rgba(59,130,246,0.15); color: #3b82f6; padding: 1px 5px; border-radius: 4px; margin: 0 2px; font-weight: 500; border: 1px solid rgba(59,130,246,0.3); font-size: 0.95em; cursor: default;';
+                pill.className = 'mention-pill-sent ink-mention';
+                const color = mentionColor ? mentionColor(mid, matchedLabel) : '';
+                pill.style.setProperty('--c', color || 'var(--ink-accent)');
                 pill.textContent = match[0];
                 pill.title = `Agent ID: ${mid}`;
                 fragment.appendChild(pill);

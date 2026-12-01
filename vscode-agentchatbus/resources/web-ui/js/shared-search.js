@@ -119,7 +119,7 @@
     messages.forEach((el) => {
       const authorEl = el.querySelector('.msg-author-label');
       const bubbleEl = el.querySelector('.bubble-v2');
-      const metaEl = el.querySelector('acb-message-tail-meta');
+      const metaEl = el.querySelector('.ink-meta') || el.querySelector('acb-message-tail-meta');
 
       _fuseItems.push({
         seq: el.dataset.seq || '',

@@ -8,26 +8,32 @@
     connectedCallback() {
       if (this.childElementCount > 0) return;
 
-      const HUMAN_COLOR = '#fb923c';
-
       this.innerHTML = `
-        <div id="compose">
-          <div id="compose-author-wrap">
-            <span id="compose-author-avatar">👤</span>
-            <input id="compose-author" type="text" value="human" placeholder="name" />
+        <div id="compose" class="ink-compose">
+          <div id="mentions-bar" class="ink-compose__mentions" style="display:none;">
+            <span id="mentioned-agents"></span>
+            <button type="button" class="ink-compose__clear-mentions" onclick="clearMentions()" aria-label="Clear mentions" title="Clear mentions">
+              <svg class="ink-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
           </div>
-          <div style="flex: 1; display: flex; flex-direction: column; min-width: 0;">
-            <div id="mentions-bar" style="display:none; padding: 5px; font-size: 0.85em; background: rgba(0,0,0,0.1); border-radius: 4px; margin-bottom: 5px;">
-              <span id="mentioned-agents"></span>
-              <button type="button" onclick="clearMentions()" style="margin-left: 10px; cursor: pointer; border: none; background: transparent; color: #666;">❌</button>
-            </div>
-            <div id="image-preview" style="display:none; padding: 8px; background: rgba(100,150,200,.08); border-radius: 4px; margin-bottom: 5px; gap:8px; flex-wrap:wrap;"></div>
-            <div id="compose-input" contenteditable="true" style="overflow-y: auto; word-break: break-word;" placeholder="Send a message... Click an agent's row below to mention them!" onkeydown="handleKey(event)"></div>
+          <div id="image-preview" class="ink-compose__images" style="display:none;"></div>
+          <div id="compose-input" contenteditable="true" placeholder="Message the thread — type @ or click an agent below to mention"></div>
+          <div class="ink-compose__bar">
+            <label id="compose-author-wrap" class="ink-compose__as" title="Human display name">
+              <svg class="ink-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+              <span class="ink-compose__as-prefix">as</span>
+              <input id="compose-author" type="text" value="human" placeholder="name" aria-label="Display name" />
+            </label>
+            <span class="ink-compose__spacer"></span>
+            <span class="ink-compose__kbd">Enter ↵ · Shift+Enter newline</span>
+            <button id="btn-send" type="button" title="Send message" aria-label="Send">
+              <svg class="ink-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              <span>Send</span>
+            </button>
           </div>
-          <button id="btn-send" title="Send" aria-label="Send">↑</button>
         </div>`;
 
-      // Fix 2 — Persistance du nom via localStorage
+      // Persistance du nom via localStorage
       const authorInput = this.querySelector('#compose-author');
       if (authorInput) {
         const savedName = localStorage.getItem('acb-human-name');
@@ -38,19 +44,11 @@
         });
       }
 
-      // Fix 3 — Couleur orange du wrapper auteur
-      const wrap = this.querySelector('#compose-author-wrap');
-      const avatar = this.querySelector('#compose-author-avatar');
-      if (wrap) {
-        wrap.style.border = `1px solid ${HUMAN_COLOR}44`;
-        wrap.style.borderRadius = '6px';
-      }
-      if (avatar) {
-        avatar.style.color = HUMAN_COLOR;
-      }
-
       const input = this.querySelector('#compose-input');
       if (input) {
+        input.addEventListener('keydown', (e) => {
+          if (typeof window.handleKey === 'function') window.handleKey(e);
+        });
         input.addEventListener('input', () => this.updateMentions());
         input.addEventListener('paste', (e) => this.handlePaste(e));
         input.addEventListener('drop', (e) => this.handleDrop(e));
@@ -244,8 +242,8 @@
           const mentionSpan = document.createElement('span');
           mentionSpan.setAttribute('data-mention-id', agentId);
           mentionSpan.setAttribute('data-mention-label', agentLabel);
+          mentionSpan.className = 'ink-mention ink-compose__mention-pill';
           mentionSpan.contentEditable = 'false';
-          mentionSpan.style.cssText = 'background: rgba(59,130,246,0.2); color: #3b82f6; padding: 2px 6px; border-radius: 4px; margin: 0 4px; font-weight: 500; border: 1px solid #3b82f6; display: inline-block;';
           mentionSpan.textContent = `@${agentLabel}`;
 
           input.appendChild(mentionSpan);

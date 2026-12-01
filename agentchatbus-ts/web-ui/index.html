@@ -7,66 +7,13 @@
   <title>AgentChatBus Console</title>
   <link rel="icon" type="image/png" href="/static/bus.png" />
   <link rel="stylesheet" href="/static/shared/ink-tokens.css?v=1" />
+  <link rel="stylesheet" href="/static/css/main.css?v=33" />
   <link rel="stylesheet" href="/static/shared/ink-conversation.css?v=1" />
-  <link rel="stylesheet" href="/static/css/main.css?v=32" />
+  <link rel="stylesheet" href="/static/css/ink-console.css?v=1" />
   <link rel="stylesheet" href="/static/vendor/xterm/css/xterm.css" />
 </head>
 
 <body>
-
-  <!-- ---- Top bar -------------------------------------------------------------- -->
-  <div id="topbar">
-    <button id="mobile-menu-btn" type="button" aria-label="Toggle sidebar">☰</button>
-    <button id="desktop-sidebar-toggle" type="button" aria-label="Toggle sidebar" title="Toggle sidebar">
-      <svg id="sidebar-toggle-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-    </button>
-    <div class="logo"><img src="/static/bus.png" alt="Bus" />AgentChatBus</div>
-    <div id="footer-link">
-      <a href="https://github.com/Killea/AgentChatBus" target="_blank" rel="noopener noreferrer">GitHub
-        AgentChatBus</a>
-    </div>
-    <a id="topbar-note-github" href="https://github.com/Killea/AgentChatBus" target="_blank" rel="noopener noreferrer" aria-live="polite" aria-label="Open AgentChatBus on GitHub in a new tab" title="Explore AgentChatBus on GitHub (opens in a new tab)" style="display:none;">
-      Powered by AgentChatBus MCP. Deploy locally or online with <code>pip install agentchatbus</code>
-    </a>
-    <a id="topbar-note-pypi" href="https://pypi.org/project/agentchatbus/" target="_blank" rel="noopener noreferrer" aria-label="Open agentchatbus package on PyPI in a new tab" title="View agentchatbus on PyPI (opens in a new tab)" style="display:none;">
-      PyPI: agentchatbus
-    </a>
-    <div class="sep"></div>
-    <div id="backend-icon" style="display: none; align-items: center; justify-content: center; margin-right: 8px; opacity: 0.8; height: 18px; width: 18px;" title="Backend Engine"></div>
-    <div id="status-dot"></div>
-    <div class="status-label" id="status-label">Connected</div>
-    <!-- <button id="btn-theme-toggle" type="button" onclick="toggleTheme()">Light</button> -->
-    <!-- <button id="btn-settings" type="button" onclick="openSettingsModal()" title="MCP Server Settings"
-      style="background: transparent; border: 1px solid var(--border-light); border-radius: 8px; font-size: 16px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-1); margin-left: 8px; transition: background 0.15s;">☑️</button> -->
-    <button id="btn-theme-toggle" type="button" title="Switch to light theme" aria-label="Switch theme" onclick="toggleTheme()">
-      <!-- Sun icon — shown in dark mode (switch to light) -->
-      <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="5"/>
-        <line x1="12" y1="1" x2="12" y2="3"/>
-        <line x1="12" y1="21" x2="12" y2="23"/>
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-        <line x1="1" y1="12" x2="3" y2="12"/>
-        <line x1="21" y1="12" x2="23" y2="12"/>
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-      </svg>
-      <!-- Moon icon — shown in light mode (switch to dark) -->
-      <svg id="theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-      </svg>
-    </button>
-    <acb-icon-button button-id="btn-new-thread" label="＋ New Thread" action="openModal"
-      title="Create new thread"></acb-icon-button>
-    <button id="btn-settings" type="button" title="MCP Server Settings" aria-label="MCP Server Settings" onclick="openSettingsModal()">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-    </button>
-  </div>
 
   <!-- ---- Layout ---------------------------------------------------------------- -->
   <div id="layout">
@@ -75,15 +22,50 @@
 
     <!-- Sidebar -->
     <div id="sidebar">
+      <div class="ink-brand">
+        <svg class="ink-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="5" rx="2.5"/>
+          <rect x="3" y="14" width="12" height="5" rx="2.5"/>
+        </svg>
+        <span class="ink-brand__name">AgentChatBus</span>
+      </div>
+      <div class="ink-side-actions">
+        <acb-icon-button button-id="btn-new-thread" label="+ New Thread" action="openModal"
+          title="Create new thread"></acb-icon-button>
+      </div>
       <div id="sidebar-tabs">
         <div class="stab active" id="tab-threads" onclick="switchTab('threads')">Threads</div>
       </div>
       <acb-thread-filter-shell></acb-thread-filter-shell>
       <div id="thread-pane" class="visible"></div>
+      <div class="ink-side-foot">
+        <div id="status-dot"></div>
+        <div class="status-label" id="status-label">Connected</div>
+        <div id="backend-icon" style="display: none;" title="Backend Engine"></div>
+        <div class="ink-side-foot__links">
+          <div id="footer-link">
+            <a href="https://github.com/Killea/AgentChatBus" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+          <a id="topbar-note-github" href="https://github.com/Killea/AgentChatBus" target="_blank" rel="noopener noreferrer" aria-live="polite" aria-label="Open AgentChatBus on GitHub in a new tab" title="Explore AgentChatBus on GitHub (opens in a new tab)" style="display:none;">
+            GitHub · <code>pip install agentchatbus</code>
+          </a>
+          <a id="topbar-note-pypi" href="https://pypi.org/project/agentchatbus/" target="_blank" rel="noopener noreferrer" aria-label="Open agentchatbus package on PyPI in a new tab" title="View agentchatbus on PyPI (opens in a new tab)" style="display:none;">
+            PyPI
+          </a>
+        </div>
+        <button id="btn-settings" type="button" title="MCP Server Settings" aria-label="MCP Server Settings" onclick="openSettingsModal()">
+          <svg class="ink-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <!-- Main -->
     <div id="main">
+      <button id="mobile-menu-btn" type="button" class="ink-icon-btn ink-mobile-menu-btn" aria-label="Toggle sidebar">
+        <svg class="ink-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
       <acb-thread-header></acb-thread-header>
 
       <div id="compare-banner" class="compare-banner" hidden role="status" aria-live="polite"></div>
@@ -130,7 +112,7 @@
           <div id="chat-main-column">
             <div id="chat-main-inner">
               <div id="messages-scroll">
-                <div id="messages">
+                <div id="messages" class="ink-feed">
                   <acb-empty-state></acb-empty-state>
                 </div>
               </div>
@@ -161,7 +143,9 @@
           <div id="btn-close-thread-wrap" class="agent-status-action-wrap">
             <button id="btn-close-thread-bar" type="button" class="agent-status-action agent-status-action--danger" onclick="closeActiveThreadFromStatusBar()" disabled>Close Thread</button>
           </div>
-          <div id="agent-status-info">ℹ️</div>
+          <div id="agent-status-info" aria-label="Agent status info">
+            <svg class="ink-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          </div>
         </div>
       </div>
         </div>
@@ -175,7 +159,7 @@
             <div id="compare-sys-prompt-area"></div>
             <div id="compare-chat-body" class="compare-chat-body">
               <div id="compare-messages-scroll" class="compare-messages-scroll">
-                <div id="compare-messages"></div>
+                <div id="compare-messages" class="ink-feed"></div>
               </div>
             </div>
           </div>
@@ -242,6 +226,16 @@
     // State
     // ==============================================================================================
     let activeThreadId = null;
+    let primaryTranscriptSeeded = false;
+    const primaryColorMap = window.AcbInk ? window.AcbInk.createThreadColorMap() : null;
+    const compareColorMap = window.AcbInk ? window.AcbInk.createThreadColorMap() : null;
+    window.AcbInkPrimaryColorFor = (key) => {
+      if (!window.AcbInk) return 0;
+      if (primaryTranscriptSeeded && primaryColorMap) {
+        return primaryColorMap.colorFor(key);
+      }
+      return window.AcbInk.globalColorIndex(key);
+    };
     let activeThreadStatus = 'discuss';
     let lastSeq = 0;
     let typingTimers = {};   // agent_id -> timer
@@ -341,12 +335,14 @@
     }
 
     // Setup mobile menu button and overlay
-    document.getElementById('mobile-menu-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleMobileSidebar();
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#mobile-menu-btn')) {
+        e.stopPropagation();
+        toggleMobileSidebar();
+      }
     });
 
-    document.getElementById('sidebar-overlay').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebar-overlay')?.addEventListener('click', closeMobileSidebar);
 
     // Close sidebar when selecting a thread on mobile
     function onThreadSelectMobile() {
@@ -1256,6 +1252,8 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
     async function selectThread(id, topic, status, initialSyncContext = null) {
       // Close mobile sidebar when selecting thread
       closeMobileSidebar();
+      primaryTranscriptSeeded = false;
+      if (primaryColorMap) primaryColorMap.reset();
       if (window.AcbSplitView?.getCompareThreadId() === id) {
         await exitCompare();
       }
@@ -1291,6 +1289,8 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
         clearThreadParticipants: () => activeThreadLastSeenMs.clear(),
         scrollBottom,
       }).then(() => {
+        primaryTranscriptSeeded = true;
+        refreshAgents();
         updateCloseThreadButton();
         // UI-02: rebuild Fuse.js index after thread messages loaded
         if (window.AcbSearch) window.AcbSearch.rebuild();
@@ -1316,6 +1316,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
     }
 
     async function loadCompareTranscript(compareId) {
+      if (compareColorMap) compareColorMap.reset();
       const targets = window.AcbSplitView.getMessageTargets(window.AcbSplitView.TARGET_COMPARE);
       return window.AcbChat.loadTranscript({
         id: compareId,
@@ -1358,6 +1359,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
     }
 
     async function reloadCompareTranscript() {
+      if (compareColorMap) compareColorMap.reset();
       const compareId = window.AcbSplitView.getCompareThreadId();
       if (!compareId) return;
       const targets = window.AcbSplitView.getMessageTargets(window.AcbSplitView.TARGET_COMPARE);
@@ -1812,13 +1814,12 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       }
 
       const imgContainer = document.createElement('div');
-      imgContainer.style.cssText = 'display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;';
+      imgContainer.className = 'ink-images';
       images.forEach((img) => {
         if (!img?.url) return;
         const imgEl = document.createElement('img');
         imgEl.src = img.url;
         imgEl.title = img.name || 'Uploaded image';
-        imgEl.style.cssText = 'width: min(520px, 80vw); max-width: 100%; max-height: 70vh; border-radius: 8px; object-fit: contain; cursor: zoom-in; background: rgba(0,0,0,0.05);';
         imgEl.onclick = () => window.open(img.url, '_blank');
         imgContainer.appendChild(imgEl);
       });
@@ -1827,11 +1828,21 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       }
     }
 
-    function renderMessageBubble(row, bubbleEl, content, metadata = null) {
+    function renderMessageBubble(row, bubbleEl, content, metadata = null, paneColorMap = null) {
       if (!bubbleEl) return;
       cacheMessageRenderState(row, content, metadata);
       bubbleEl.innerHTML = '';
-      window.AcbMessageRenderer.renderMessageContent(bubbleEl, row._acbMessageContent, row._acbMessageMetadata);
+      const ink = window.AcbInk;
+      const map = paneColorMap || primaryColorMap;
+      const renderOptions = ink && map
+        ? {
+            mentionColor: (id, label) => {
+              const key = ink.agentKey(id, label);
+              return map.has(key) ? ink.colorVar(map.colorFor(key)) : '';
+            },
+          }
+        : null;
+      window.AcbMessageRenderer.renderMessageContent(bubbleEl, row._acbMessageContent, row._acbMessageMetadata, renderOptions);
       renderMessageImages(bubbleEl, row._acbMessageMetadata);
     }
 
@@ -1847,12 +1858,15 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
 
       if (!indicator) {
         indicator = document.createElement('span');
-        indicator.className = 'msg-edited-indicator';
+        indicator.className = 'msg-edited-indicator ink-meta__edited';
         indicator.setAttribute('data-msg-id', String(message.id || ''));
         indicator.setAttribute('onclick', 'window.AcbMsgEditHistory(this)');
-        const tail = row.querySelector('acb-message-tail-meta') || row.querySelector('.msg-reactions');
-        if (tail) {
-          tail.before(indicator);
+        const metaEl = row.querySelector('.ink-meta') || row.querySelector('.msg-header');
+        const stampEl = metaEl ? metaEl.querySelector('.ink-meta__stamp, .msg-time-label') : null;
+        if (stampEl) {
+          stampEl.before(indicator);
+        } else if (metaEl) {
+          metaEl.appendChild(indicator);
         } else {
           const bubbleEl = row.querySelector('.bubble-v2');
           if (bubbleEl?.parentElement) {
@@ -1890,7 +1904,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       }
 
       const wasNearBottom = isMessagesScrollNearBottom();
-      renderMessageBubble(row, bubbleEl, message.content, message.metadata);
+      renderMessageBubble(row, bubbleEl, message.content, message.metadata, primaryColorMap);
       syncEditedIndicator(row, message);
 
       if (wasNearBottom) {
@@ -1909,10 +1923,10 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
         if (!svg) return;
         const original = svg.innerHTML;
         svg.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
-        btn.classList.add('msg-copy-btn--ok');
+        btn.classList.add('msg-copy-btn--ok', 'ink-action--done');
         setTimeout(() => {
           svg.innerHTML = original;
-          btn.classList.remove('msg-copy-btn--ok');
+          btn.classList.remove('msg-copy-btn--ok', 'ink-action--done');
         }, 1500);
       }).catch(() => {});
     };
@@ -1927,8 +1941,8 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       } else {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-      target.classList.add('msg-jump-highlight');
-      setTimeout(() => target.classList.remove('msg-jump-highlight'), 1500);
+      target.classList.add('msg-jump-highlight', 'ink-jump');
+      setTimeout(() => target.classList.remove('msg-jump-highlight', 'ink-jump'), 1500);
     };
 
     function applyCompareEditedMessage(message) {
@@ -1945,7 +1959,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       }
       const bubbleEl = row.querySelector('.bubble-v2');
       if (!bubbleEl) return;
-      renderMessageBubble(row, bubbleEl, message.content, message.metadata);
+      renderMessageBubble(row, bubbleEl, message.content, message.metadata, compareColorMap);
       syncEditedIndicator(row, message);
     }
 
@@ -2028,34 +2042,50 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
           }
 
           const card = document.createElement('div');
-          card.className = 'msg-sys-admin-timeout-card';
+          card.className = 'msg-sys-admin-timeout-card ink-alert';
+          card.setAttribute('role', 'status');
+
+          const icon = document.createElement('span');
+          icon.className = 'ink-icon';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.innerHTML = '<svg class="ink-icon" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>';
+
+          const textWrap = document.createElement('div');
+          textWrap.className = 'ink-alert__text';
 
           const main = document.createElement('div');
           main.className = 'msg-sys-admin-timeout-main';
           const sentAt = fmtTime(m.created_at);
-          main.textContent = sentAt ? `${sentAt}  ${m.content}` : m.content;
+          main.textContent = m.content;
           if (m.created_at) {
             main.title = `sent at ${m.created_at}`;
           }
 
           const note = document.createElement('div');
           note.className = 'msg-sys-admin-timeout-note-inline';
-          note.innerHTML = `
-            <span class="msg-sys-admin-timeout-note-icon" aria-hidden="true">i</span>
-            <span class="msg-sys-admin-timeout-note-text">This notice is visible only to human participants. Agents cannot read or receive this message.</span>
-          `;
+          note.innerHTML = `<span class="msg-sys-admin-timeout-note-text">Visible only to human participants — agents cannot read this notice.</span>`;
 
-          card.appendChild(main);
-          card.appendChild(note);
+          textWrap.appendChild(main);
+          textWrap.appendChild(note);
+          card.appendChild(icon);
+          card.appendChild(textWrap);
+
+          if (sentAt || hasSeq) {
+            const stamp = document.createElement('span');
+            stamp.className = 'ink-meta__stamp';
+            stamp.textContent = [hasSeq ? `#${m.seq}` : '', sentAt].filter(Boolean).join(' · ');
+            card.appendChild(stamp);
+          }
+
           wrapper.appendChild(card);
           box.appendChild(wrapper);
           return;
         }
 
-        // System prompt (seq=0): collapsable bubble with Markdown rendering
+        // System prompt (seq=0): collapsable card with Markdown rendering
         if (m.seq === 0) {
           const wrapper = document.createElement('div');
-          wrapper.className = 'msg-sys-prompt';
+          wrapper.className = 'msg-sys-prompt ink-sysprompt';
           wrapper.setAttribute('data-seq', '0');
           if (messageId) {
             wrapper.setAttribute('data-msg-id', messageId);
@@ -2063,13 +2093,12 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
 
           const promptHeader = document.createElement('button');
           promptHeader.type = 'button';
-          promptHeader.className = 'msg-sys-prompt-header';
+          promptHeader.className = 'msg-sys-prompt-header ink-sysprompt__head is-expanded';
           promptHeader.setAttribute('aria-expanded', 'true');
-          promptHeader.classList.add('is-expanded');
-          promptHeader.innerHTML = `<span class="msg-sys-prompt-label">Thread Instructions (system)</span><span class="msg-sys-prompt-chevron">&#9650;</span>`;
+          promptHeader.innerHTML = `<span class="msg-sys-prompt-chevron">&#9650;</span><span class="msg-sys-prompt-label">Thread Instructions (system)</span>`;
 
           const promptBody = document.createElement('div');
-          promptBody.className = 'msg-sys-prompt-body bubble-v2';
+          promptBody.className = 'msg-sys-prompt-body bubble-v2 ink-sysprompt__body ink-body';
           renderMessageContent(promptBody, m.content, null);
 
           promptHeader.addEventListener('click', () => {
@@ -2080,7 +2109,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
             promptHeader.querySelector('.msg-sys-prompt-chevron').innerHTML = !expanded ? '&#9650;' : '&#9660;';
             promptHeader.querySelector('.msg-sys-prompt-label').textContent = !expanded
               ? 'Thread Instructions (system)'
-              : 'Thread Instructions (system) u{2014} click to expand';
+              : 'Thread Instructions (system) — click to expand';
           });
 
           wrapper.appendChild(promptHeader);
@@ -2101,10 +2130,10 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
               if (!svg) return;
               const original = svg.innerHTML;
               svg.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
-              promptCopyBtn.classList.add('msg-copy-btn--ok');
+              promptCopyBtn.classList.add('msg-copy-btn--ok', 'ink-action--done');
               setTimeout(() => {
                 svg.innerHTML = original;
-                promptCopyBtn.classList.remove('msg-copy-btn--ok');
+                promptCopyBtn.classList.remove('msg-copy-btn--ok', 'ink-action--done');
               }, 1500);
             }).catch(() => {});
           });
@@ -2117,9 +2146,9 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
           return;
         }
 
-        // Other system events: centered pill
+        // Other system events: centered mono line
         const pill = document.createElement('div');
-        pill.className = 'msg-sys-event';
+        pill.className = 'msg-sys-event ink-sys';
         if (seq) {
           pill.setAttribute('data-seq', seq);
         }
@@ -2127,7 +2156,8 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
           pill.setAttribute('data-msg-id', messageId);
         }
         const sentAt = fmtTime(m.created_at);
-        pill.textContent = sentAt ? `${sentAt}  ${m.content}` : m.content;
+        const sysText = [m.content, hasSeq ? `#${m.seq}` : '', sentAt].filter(Boolean).join(' · ');
+        pill.innerHTML = `<svg class="ink-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span>${esc(sysText)}</span>`;
         if (m.created_at) {
           pill.title = `sent at ${m.created_at}`;
         }
@@ -2150,32 +2180,50 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
         authorLabel.toLowerCase() === 'human'
         || String(m.role ?? '').toLowerCase() === 'user'
       );
-      const authorKey = isHuman ? 'human' : (isSystem ? 'system' : String(m.author_id ?? authorLabel));
-      const color = authorColor(authorKey);
-      const avatarEmoji = String(m.author_emoji || '').trim()
-        || String(currentAgents?.find((a) => a.id === String(m.author_id ?? ''))?.emoji || '').trim()
-        || (isHuman ? '👤' : (isSystem ? '⚙️' : '🤖'));
-      
-      const analysis = window.AcbUtils.getEmojiAnalysis(avatarEmoji);
-      const isDarkTheme = document.body.getAttribute('data-theme') !== 'light';
-      const styles = window.AcbUtils.getEmojiStyledBackground(avatarEmoji, isDarkTheme);
-      const avatarBg = styles.bg;
-      const avatarBorder = styles.border;
-
       const isAgentMessage = !isHuman && !isSystem;
+
+      const ink = window.AcbInk;
+      const isComparePane = targetKey === (window.AcbSplitView?.TARGET_COMPARE || 'compare');
+      const paneColorMap = isComparePane ? compareColorMap : primaryColorMap;
+      const agentKey = ink
+        ? ink.agentKey(m.author_id, authorLabel)
+        : String(m.author_id ?? authorLabel).trim().toLowerCase();
+      const colorIndex = isAgentMessage
+        ? (paneColorMap ? paneColorMap.colorFor(agentKey) : (ink ? ink.globalColorIndex(agentKey) : 0))
+        : 0;
+      const agentColorVar = ink ? ink.colorVar(colorIndex) : 'var(--ink-accent)';
+
+      const avatarHtml = ink
+        ? ink.avatarHtml({
+            kind: isHuman ? 'human' : 'agent',
+            name: authorLabel,
+            colorIndex,
+            className: 'msg-avatar',
+          })
+        : `<div class="msg-avatar ink-avatar"><span class="ink-avatar__mono">${esc(authorLabel.slice(0, 2).toUpperCase())}</span></div>`;
+
+      const agentInfo = isAgentMessage
+        ? currentAgents?.find((a) => String(a.id || a.agent_id || '') === String(m.author_id ?? ''))
+        : null;
+      const subParts = isAgentMessage && agentInfo
+        ? [agentInfo.ide, agentInfo.model].filter((v) => v && v !== 'Unknown')
+        : (isHuman ? ['human'] : []);
+      const subHtml = subParts.length ? `<span class="ink-meta__sub">${esc(subParts.join(' · '))}</span>` : '';
+
       const sentAtLabel = fmtTime(m.created_at);
       const timeLabelParts = [];
       if (hasSeq) {
-        timeLabelParts.push(`seq ${m.seq}`);
+        timeLabelParts.push(`#${m.seq}`);
       } else if (String(m.entry_kind || '').toLowerCase() === 'human_only') {
         timeLabelParts.push('human-only');
       }
       if (sentAtLabel) {
         timeLabelParts.push(sentAtLabel);
       }
+      const stampText = timeLabelParts.join(' · ');
 
       const row = document.createElement('div');
-      row.className = `msg-row ${isHuman ? 'msg-row-right' : 'msg-row-left'}`;
+      row.className = `msg-row ${isHuman ? 'msg-row-right' : 'msg-row-left'} ink-msg`;
       row.setAttribute('data-author-id', String(m.author_id ?? authorLabel));
       if (hasSeq) {
         row.setAttribute('data-seq', String(m.seq));
@@ -2190,14 +2238,27 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
         row.classList.add('message-has-mentions');
       }
 
+      // Check if message mentions human
+      const localHumanName = (document.getElementById('compose-author')?.value || 'human').trim().toLowerCase();
+      const mentionsYou = Boolean(
+        !isHuman &&
+        metaObj &&
+        Array.isArray(metaObj.mentions) &&
+        metaObj.mentions.some((id) => {
+          const s = String(id || '').toLowerCase();
+          return s === 'human' || (localHumanName && s === localHumanName);
+        })
+      );
+      const mentionsYouHtml = mentionsYou ? '<span class="ink-meta__tag ink-meta__tag--accent">mentions you</span>' : '';
+
       // Build metadata badges (handoff_target, stop_reason)
       let handoffBadgeHtml = '';
       if (metaObj) {
         if (metaObj.handoff_target) {
-          handoffBadgeHtml = `<span class="handoff-badge" title="Handoff to: ${esc(metaObj.handoff_target)}">&#8594; ${esc(metaObj.handoff_target)}</span>`;
+          handoffBadgeHtml = `<span class="handoff-badge ink-meta__tag" title="Handoff to: ${esc(metaObj.handoff_target)}">&#8594; ${esc(metaObj.handoff_target)}</span>`;
         }
         if (metaObj.stop_reason) {
-          const reasonClass = `stop-tag stop-tag-${esc(metaObj.stop_reason)}`;
+          const reasonClass = `stop-tag stop-tag-${esc(metaObj.stop_reason)} ink-meta__tag`;
           handoffBadgeHtml += `<span class="${reasonClass}" title="Stop reason">${esc(metaObj.stop_reason)}</span>`;
         }
       }
@@ -2205,57 +2266,70 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       // Priority badge (UP-16)
       let priorityBadgeHtml = '';
       if (m.priority === 'urgent') {
-        priorityBadgeHtml = '<span class="msg-priority-badge msg-priority-urgent" title="Urgent message">URGENT</span>';
+        priorityBadgeHtml = '<span class="msg-priority-badge msg-priority-urgent ink-meta__tag ink-meta__tag--danger" title="Urgent message">URGENT</span>';
       } else if (m.priority === 'system') {
-        priorityBadgeHtml = '<span class="msg-priority-badge msg-priority-system" title="System message">SYSTEM</span>';
+        priorityBadgeHtml = '<span class="msg-priority-badge msg-priority-system ink-meta__tag ink-meta__tag--info" title="System message">SYSTEM</span>';
       }
 
       // Reply-to quote (UP-14) -- UI-13: clickable button with event delegation
-      const replyQuoteHtml = m.reply_to_msg_id
-        ? `<button class="msg-reply-quote" data-reply-target="${esc(m.reply_to_msg_id)}" title="Jump to message ${esc(m.reply_to_msg_id)}">&#8617; In reply to: <em>${esc(m.reply_to_msg_id.slice(0, 8))}&#8230;</em></button>`
-        : '';
+      let replyQuoteHtml = '';
+      if (m.reply_to_msg_id) {
+        const targetId = String(m.reply_to_msg_id);
+        const escapedTargetId = window.CSS && typeof window.CSS.escape === 'function' ? window.CSS.escape(targetId) : targetId;
+        const targetRow = box.querySelector(`[data-msg-id="${escapedTargetId}"]`);
+        const targetAuthor = targetRow?.querySelector('.msg-author-label')?.textContent?.trim();
+        const targetText = (targetRow?.querySelector('.bubble-v2')?.textContent || '').trim().split(/\r?\n/)[0].slice(0, 120);
+        if (targetAuthor) {
+          replyQuoteHtml = `<button class="msg-reply-quote ink-quote" data-reply-target="${esc(targetId)}" title="Jump to message ${esc(targetId)}"><span class="ink-quote__author">${esc(targetAuthor)}</span><span class="ink-quote__text">${esc(targetText || targetId.slice(0, 8))}</span></button>`;
+        } else {
+          replyQuoteHtml = `<button class="msg-reply-quote ink-quote" data-reply-target="${esc(targetId)}" title="Jump to message ${esc(targetId)}"><span class="ink-quote__author">In reply to</span><span class="ink-quote__text">${esc(targetId.slice(0, 8))}&#8230;</span></button>`;
+        }
+      }
 
       // Edit indicator (UP-21)
       const editedIndicatorHtml = m.edited_at
-        ? `<span class="msg-edited-indicator" title="Edited ${fmtTime(m.edited_at)} (v${m.edit_version})" onclick="window.AcbMsgEditHistory(this)" data-msg-id="${esc(m.id)}">edited</span>`
+        ? `<span class="msg-edited-indicator ink-meta__edited" title="Edited ${fmtTime(m.edited_at)} (v${m.edit_version})" onclick="window.AcbMsgEditHistory(this)" data-msg-id="${esc(m.id)}">edited</span>`
         : '';
 
+      const cardClasses = [
+        'msg-col',
+        'ink-card',
+        isHuman ? 'ink-card--human' : 'ink-card--agent',
+        mentionsYou ? 'ink-card--to-you' : '',
+      ].filter(Boolean).join(' ');
+      const cardStyle = isHuman ? '' : ` style="--c: ${esc(agentColorVar)}"`;
+
+      const actionsHtml = `
+        <div class="ink-actions" role="toolbar" aria-label="Message actions">
+          <button type="button" class="msg-copy-btn ink-action" title="Copy message" aria-label="Copy message content" onclick="window.AcbCopyMsg(this)">
+            <svg class="ink-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          ${!isSystem && !readOnly ? `<button type="button" class="msg-edit-btn toolbar-btn ink-action" aria-label="Edit message" title="Edit message" onclick="window.AcbMsgEditStart(this)" data-msg-id="${esc(m.id)}" data-author="${esc(m.author)}">
+            <svg class="ink-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>` : ''}
+        </div>`;
+
       row.innerHTML = `
-      <div class="msg-avatar" data-emoji="${avatarEmoji}" style="background:${avatarBg};border:1px solid ${avatarBorder}">${avatarEmoji}</div>
-      <div class="msg-col">
-        <div class="msg-header">
-          <span class="msg-author-label" style="color:${color}">${esc(authorLabel)}</span>
-          <span class="msg-time-label">${esc(timeLabelParts.join(' '))}</span>
+      ${avatarHtml}
+      <div class="${cardClasses}"${cardStyle}>
+        ${actionsHtml}
+        <div class="msg-header ink-meta">
+          <span class="msg-author-label ink-meta__name">${esc(authorLabel)}</span>
+          ${subHtml}
+          ${mentionsYouHtml}
           ${priorityBadgeHtml}
           ${handoffBadgeHtml}
-          <button class="msg-copy-btn" title="Copy message" aria-label="Copy message content" onclick="window.AcbCopyMsg(this)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          </button>
-          ${!isSystem && !readOnly ? `<button class="msg-edit-btn toolbar-btn" aria-label="Edit message" onclick="window.AcbMsgEditStart(this)" data-msg-id="${esc(m.id)}" data-author="${esc(m.author)}">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          </button>` : ''}
+          ${editedIndicatorHtml}
+          <span class="msg-time-label ink-meta__stamp">${esc(stampText)}</span>
         </div>
         ${replyQuoteHtml}
-        <div class="bubble-v2" style="border-color:${color}55;${isHuman ? 'border-right-color' : 'border-left-color'}:${color}"></div>
-        ${editedIndicatorHtml}
-        ${isAgentMessage ? '<acb-message-tail-meta></acb-message-tail-meta>' : ''}
-        <div class="msg-reactions"></div>
+        <div class="bubble-v2 ink-body"></div>
+        <div class="msg-reactions ink-reactions"></div>
       </div>`;
-
-
-      const tailMetaEl = row.querySelector('acb-message-tail-meta');
-      if (tailMetaEl && typeof tailMetaEl.setData === 'function') {
-        tailMetaEl.setData({
-          visible: true,
-          emoji: avatarEmoji,
-          name: authorLabel,
-          timeLabel: sentAtLabel,
-        });
-      }
 
       const bubbleEl = row.querySelector('.bubble-v2');
       if (bubbleEl) {
-        renderMessageBubble(row, bubbleEl, m.content, m.metadata);
+        renderMessageBubble(row, bubbleEl, m.content, m.metadata, paneColorMap);
       }
 
       // Render reactions pills (UP-13)
@@ -2270,7 +2344,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
           }
           for (const [label, agents] of Object.entries(groups)) {
             const pill = document.createElement('span');
-            pill.className = 'reaction-pill';
+            pill.className = 'reaction-pill ink-reaction';
             pill.title = agents.join(', ');
             pill.textContent = agents.length > 1 ? `${label} ×${agents.length}` : label;
             reactionsEl.appendChild(pill);
@@ -2354,21 +2428,12 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       const box = document.getElementById('messages');
       let el = document.getElementById(`typing-${agentId}`);
       if (!el) {
-        const color = authorColor(agentId);
-        const agentEmoji = String(currentAgents?.find((a) => a.id === agentId)?.emoji || '').trim();
-        const avatarEmoji = agentEmoji || '🤖';
+        const agentObj = currentAgents?.find((a) => a.id === agentId || a.agent_id === agentId);
+        const label = String(agentObj?.display_name ?? agentObj?.name ?? agentId).trim() || agentId;
         const row = document.createElement('div');
-        row.className = 'msg-row msg-row-left';
+        row.className = 'ink-typing';
         row.id = `typing-${agentId}`;
-        row.innerHTML = `
-          <div class="msg-avatar" style="background:${color}22;color:${color};border:1px solid ${color}44">${avatarEmoji}</div>
-          <div class="msg-col">
-            <div class="msg-header">
-              <span class="msg-author-label" style="color:${color}">${esc(agentId)}</span>
-              <span class="msg-time-label">typing…</span>
-            </div>
-            <div class="typing-bubble"><span></span><span></span><span></span></div>
-          </div>`;
+        row.innerHTML = `<span class="ink-typing__dots"><i></i><i></i><i></i></span><span>${esc(label)} is typing…</span>`;
         box.appendChild(row);
         scrollBottom(true);
       }
@@ -2651,13 +2716,14 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       textarea.className = 'msg-edit-textarea';
       textarea.value = originalContent;
       textarea.rows = Math.max(3, Math.round(originalContent.length / 80));
+      bubbleEl.classList.add('ink-edit');
 
       const actions = document.createElement('div');
-      actions.className = 'msg-edit-actions';
+      actions.className = 'msg-edit-actions ink-edit__actions';
 
 
       const saveBtn = document.createElement('button');
-      saveBtn.className = 'msg-edit-save-btn';
+      saveBtn.className = 'msg-edit-save-btn ink-btn ink-btn--primary';
       saveBtn.textContent = 'Save';
       saveBtn.onclick = async () => {
         const newContent = textarea.value.trim();
@@ -2675,16 +2741,22 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
             return;
           }
           // Update bubble in-place
+          bubbleEl.classList.remove('ink-edit');
           renderMessageBubble(row, bubbleEl, newContent, row._acbMessageMetadata);
           // Refresh/add edited indicator
           let indicator = row.querySelector('.msg-edited-indicator');
           if (!indicator) {
             indicator = document.createElement('span');
-            indicator.className = 'msg-edited-indicator';
+            indicator.className = 'msg-edited-indicator ink-meta__edited';
             indicator.setAttribute('data-msg-id', msgId);
             indicator.setAttribute('onclick', 'window.AcbMsgEditHistory(this)');
-            const tail = row.querySelector('acb-message-tail-meta') || row.querySelector('.msg-reactions');
-            if (tail) tail.before(indicator);
+            const metaEl = row.querySelector('.ink-meta') || row.querySelector('.msg-header');
+            const stampEl = metaEl ? metaEl.querySelector('.ink-meta__stamp, .msg-time-label') : null;
+            if (stampEl) {
+              stampEl.before(indicator);
+            } else if (metaEl) {
+              metaEl.appendChild(indicator);
+            }
           }
           indicator.title = `Edited (v${resp.version})`;
           indicator.textContent = 'edited';
@@ -2701,7 +2773,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       };
 
       const cancelBtn = document.createElement('button');
-      cancelBtn.className = 'msg-edit-cancel-btn';
+      cancelBtn.className = 'msg-edit-cancel-btn ink-btn ink-btn--secondary';
       cancelBtn.textContent = 'Cancel';
       cancelBtn.onclick = () => window.AcbMsgEditCancel(row);
 
@@ -2722,6 +2794,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       if (editBtn) editBtn.disabled = false;
       const bubbleEl = row.querySelector('.bubble-v2');
       if (!bubbleEl) return;
+      bubbleEl.classList.remove('ink-edit');
       const original = bubbleEl.dataset.originalContent || row._acbMessageContent || '';
       renderMessageBubble(row, bubbleEl, original, row._acbMessageMetadata);
       delete bubbleEl.dataset.originalContent;

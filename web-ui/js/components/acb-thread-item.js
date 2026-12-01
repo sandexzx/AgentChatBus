@@ -131,13 +131,18 @@
       const waitingAgents = Array.isArray(this._thread.waiting_agents) ? this._thread.waiting_agents : [];
       const visibleAgents = waitingAgents.slice(0, 3);
       const overflowCount = Math.max(0, waitingAgents.length - visibleAgents.length);
+      const ink = window.AcbInk;
       const waitingBadgeHtml = visibleAgents.length
         ? `
         <div class="ti-waiting-agents" aria-label="${esc(`${waitingAgents.length} waiting agents`)}">
           ${visibleAgents
-            .map((agent, index) => {
-              const label = esc(String(agent.display_name || agent.id || "Unknown"));
-              return `<span class="ti-waiting-agent" title="${label}" aria-label="${label}">${index + 1}</span>`;
+            .map((agent) => {
+              const rawName = String(agent.display_name || agent.id || "Agent");
+              const label = esc(rawName);
+              const key = ink ? ink.agentKey(agent.id, rawName) : rawName.toLowerCase();
+              const colorVar = ink ? ink.colorVar(ink.globalColorIndex(key)) : "var(--ink-text-2)";
+              const mono = ink ? esc(ink.monogram(rawName)) : esc(rawName.slice(0, 2).toUpperCase());
+              return `<span class="ti-waiting-agent" style="--c: ${colorVar}" title="${label}" aria-label="${label}">${mono}</span>`;
             })
             .join("")}
           ${overflowCount > 0 ? `<span class="ti-waiting-agent ti-waiting-agent--count" title="${esc(`${overflowCount} more waiting agents`)}">+${overflowCount}</span>` : ""}
@@ -153,6 +158,7 @@
             })
             .join("")}</div>`
         : "";
+      const pinSvg = `<svg class="ink-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z"/></svg>`;
       this.className = `thread-item${activeClass}`;
       this.id = `ti-${this._thread.id}`;
       this.setAttribute('data-thread-id', String(this._thread.id));
@@ -160,11 +166,12 @@
       this.setAttribute('aria-current', this._active ? 'true' : 'false');
       this.title = 'Shift+click to compare with current thread';
       this.innerHTML = `
-        <button class="ti-pin-btn${pinned ? " is-pinned" : ""}" type="button" aria-label="${pinned ? "Unpin thread" : "Pin thread"}" title="${pinned ? "Unpin thread" : "Pin thread"}">📌</button>
+        <button class="ti-pin-btn${pinned ? " is-pinned" : ""}" type="button" aria-label="${pinned ? "Unpin thread" : "Pin thread"}" title="${pinned ? "Unpin thread" : "Pin thread"}">${pinSvg}</button>
         ${waitingBadgeHtml}
         <div class="ti-topic">${esc(this._thread.topic)}</div>
         <div class="ti-meta">
           <span class="badge badge-${esc(this._thread.status)}">${esc(this._thread.status)}</span>
+          <span>·</span>
           <span>${esc(timeAgo(this._thread.created_at))}</span>
         </div>
         ${tagsHtml}`;

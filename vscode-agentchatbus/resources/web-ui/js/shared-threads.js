@@ -331,15 +331,15 @@
     const adModeEnabled = !!options.showAd;
 
     closeBtn.disabled = adModeEnabled;
-    closeBtn.textContent = adModeEnabled ? "🔒 Close (disabled by show_ad)" : "🔒 Close";
+    closeBtn.textContent = adModeEnabled ? "Close (disabled by show_ad)" : "Close";
     renameBtn.disabled = false;
-    renameBtn.textContent = "✏️ Rename";
+    renameBtn.textContent = "Rename";
     archiveBtn.disabled = false;
-    archiveBtn.textContent = "🗄️ Archive";
+    archiveBtn.textContent = "Archive";
     pinBtn.disabled = false;
-    pinBtn.textContent = thread?.isPinned ? "📍 Unpin" : "📌 Pin";
+    pinBtn.textContent = thread?.isPinned ? "Unpin" : "Pin";
     deleteBtn.disabled = adModeEnabled;
-    deleteBtn.textContent = adModeEnabled ? "🗑️ Delete (disabled by show_ad)" : "🗑️ Delete";
+    deleteBtn.textContent = adModeEnabled ? "Delete (disabled by show_ad)" : "Delete";
 
     const activeThreadId = String(options.activeThreadId || "").trim();
     if (compareBtn) {
@@ -351,7 +351,7 @@
       archiveBtn.style.display = "none";
       unarchiveBtn.style.display = "block";
       unarchiveBtn.disabled = false;
-      unarchiveBtn.textContent = "📂 Unarchive";
+      unarchiveBtn.textContent = "Unarchive";
     } else {
       archiveBtn.style.display = "block";
       unarchiveBtn.style.display = "none";
