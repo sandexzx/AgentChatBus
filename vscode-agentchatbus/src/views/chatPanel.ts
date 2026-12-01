@@ -24,20 +24,27 @@ export class ChatPanel {
     // Sync context state
     private _currentSeq: number = 0;
     private _loadGeneration: number = 0;
+    private _webviewReady = false;
+    private _outbox: unknown[] = [];
+    private _loadState: 'idle' | 'loading' | 'loaded' | 'error' = 'idle';
+    private _pendingMessageSeq = 0;
 
     private constructor(panel: vscode.WebviewPanel, thread: Thread, apiClient: AgentChatBusApiClient) {
         this._panel = panel;
         this._thread = thread;
         this._apiClient = apiClient;
 
-        this._update();
-        this._loadInitialMessages();
-
         this._panel.onDidDispose(() => this.dispose(), null, this._disposables);
 
         this._panel.webview.onDidReceiveMessage(
             async message => {
                 switch (message.command) {
+                    case 'ready':
+                        this._handleWebviewReady();
+                        return;
+                    case 'retryLoad':
+                        void this._loadInitialMessages();
+                        return;
                     case 'sendMessage':
                         await this._handleSendMessage(message.payload);
                         return;
@@ -62,6 +69,12 @@ export class ChatPanel {
         // Listen for SSE messages
         const sseDisposable = this._apiClient.onSseEvent.event(async (e) => {
             if (e.type === 'msg.new' && e.payload && e.payload.thread_id === this._thread.id) {
+                if (this._loadState === 'loading') {
+                    this._pendingMessageSeq = Math.max(this._pendingMessageSeq, e.payload.seq);
+                    return;
+                }
+                if (this._loadState !== 'loaded') return;
+
                 // Ignore if we already have this seq locally
                 if (e.payload.seq <= this._currentSeq) return;
                 
@@ -69,6 +82,9 @@ export class ChatPanel {
             }
         });
         this._disposables.push(sseDisposable);
+
+        this._update();
+        void this._loadInitialMessages();
     }
 
     public static setExtensionPath(path: string) {
@@ -137,11 +153,15 @@ export class ChatPanel {
 
     private _switchThread(thread: Thread) {
         if (this._thread.id === thread.id) {
+            if (this._loadState === 'error' || this._loadState === 'loading') {
+                void this._loadInitialMessages();
+            }
             return;
         }
 
         this._thread = thread;
         this._currentSeq = 0;
+        this._loadState = 'idle';
         this._panel.title = `ACB: ${thread.topic || thread.id.substring(0, 8)}`;
         this._update();
         void this._loadInitialMessages();
@@ -150,6 +170,9 @@ export class ChatPanel {
     private async _loadInitialMessages() {
         const threadId = this._thread.id;
         const loadGeneration = ++this._loadGeneration;
+        this._loadState = 'loading';
+        this._pendingMessageSeq = 0;
+        this._post({ command: 'loadStarted' });
         try {
             const wrapper = await this._apiClient.getMessages(threadId);
             const messages = Array.isArray(wrapper) ? wrapper : (wrapper.messages || []);
@@ -157,17 +180,24 @@ export class ChatPanel {
             if (threadId !== this._thread.id || loadGeneration !== this._loadGeneration) {
                 return;
             }
-            
-            if (messages.length > 0) {
-                 this._currentSeq = messages[messages.length - 1].seq;
-            }
+            this._loadState = 'loaded';
+            this._currentSeq = messages.length > 0 ? messages[messages.length - 1].seq : 0;
             if (!Array.isArray(wrapper)) {
                 if (wrapper.current_seq) this._currentSeq = wrapper.current_seq;
             }
 
-            this._panel.webview.postMessage({ command: 'loadMessages', messages });
+            this._post({ command: 'loadMessages', messages });
+            // The initial response may predate an SSE event received while it was in flight.
+            if (this._pendingMessageSeq > this._currentSeq) {
+                void this._loadNewMessages();
+            }
         } catch (e: any) {
-            vscode.window.showErrorMessage(`Failed to load messages: ${e.message}`);
+            if (threadId !== this._thread.id || loadGeneration !== this._loadGeneration) {
+                return;
+            }
+            this._loadState = 'error';
+            this._post({ command: 'loadError', error: e?.message || String(e) });
+            console.error('[ACB-ChatPanel] Failed to load messages:', e);
         }
     }
 
@@ -191,7 +221,7 @@ export class ChatPanel {
                 }
             }
             if (newMessages.length > 0) {
-                this._panel.webview.postMessage({ command: 'appendMessages', messages: newMessages });
+                this._post({ command: 'appendMessages', messages: newMessages });
             }
         } catch (e: any) {
             console.error(`Failed to load new messages: ${e.message}`);
@@ -199,7 +229,7 @@ export class ChatPanel {
     }
 
     private _pushMessage(message: Message) {
-        this._panel.webview.postMessage({ command: 'newMessage', message });
+        this._post({ command: 'newMessage', message });
     }
 
     private _reloadForSourceChange() {
@@ -209,7 +239,7 @@ export class ChatPanel {
 
     private async _handleSendMessage(payload: SendMessagePayload | undefined) {
         if (!payload?.content?.trim() && (!payload?.images || payload.images.length === 0)) {
-            this._panel.webview.postMessage({
+            this._post({
                 command: 'sendResult',
                 ok: false,
                 error: 'Message content is empty.'
@@ -226,10 +256,10 @@ export class ChatPanel {
                 this._pushMessage(m);
             }
 
-            this._panel.webview.postMessage({ command: 'sendResult', ok: true });
+            this._post({ command: 'sendResult', ok: true });
         } catch (e: any) {
             const errorMessage = e?.message || String(e);
-            this._panel.webview.postMessage({
+            this._post({
                 command: 'sendResult',
                 ok: false,
                 error: errorMessage
@@ -252,14 +282,14 @@ export class ChatPanel {
             }
 
             const image = await this._apiClient.uploadImage(fileName, mimeType, bytes);
-            this._panel.webview.postMessage({
+            this._post({
                 command: 'uploadResult',
                 requestId,
                 ok: true,
                 image,
             });
         } catch (e: any) {
-            this._panel.webview.postMessage({
+            this._post({
                 command: 'uploadResult',
                 requestId,
                 ok: false,
@@ -275,14 +305,14 @@ export class ChatPanel {
 
         try {
             const agents = await this._apiClient.getThreadAgents(this._thread.id);
-            this._panel.webview.postMessage({
+            this._post({
                 command: 'agentsResult',
                 requestId,
                 ok: true,
                 agents,
             });
         } catch (e: any) {
-            this._panel.webview.postMessage({
+            this._post({
                 command: 'agentsResult',
                 requestId,
                 ok: false,
@@ -298,7 +328,7 @@ export class ChatPanel {
             this._switchThread(thread);
             void vscode.commands.executeCommand('agentchatbus.refreshThreads');
         } catch (e: any) {
-            this._panel.webview.postMessage({
+            this._post({
                 command: 'createThreadResult',
                 ok: false,
                 error: e?.message || String(e),
@@ -312,7 +342,7 @@ export class ChatPanel {
         }
         try {
             const metrics = await this._apiClient.getMetrics();
-            this._panel.webview.postMessage({
+            this._post({
                 command: 'serverIndicatorsResult',
                 requestId,
                 ok: true,
@@ -320,7 +350,7 @@ export class ChatPanel {
                 engine: String(metrics?.engine || 'node'),
             });
         } catch (e: any) {
-            this._panel.webview.postMessage({
+            this._post({
                 command: 'serverIndicatorsResult',
                 requestId,
                 ok: false,
@@ -331,6 +361,9 @@ export class ChatPanel {
     }
 
     public dispose() {
+        this._loadGeneration++;
+        this._webviewReady = false;
+        this._outbox = [];
         if (ChatPanel.currentPanel === this) {
             ChatPanel.currentPanel = undefined;
         }
@@ -341,7 +374,29 @@ export class ChatPanel {
         }
     }
 
+    private _post(message: unknown) {
+        if (this._webviewReady) {
+            void this._panel.webview.postMessage(message);
+        } else {
+            this._outbox.push(message);
+        }
+    }
+
+    private _handleWebviewReady() {
+        this._webviewReady = true;
+        const pending = this._outbox;
+        this._outbox = [];
+        for (const message of pending) {
+            this._post(message);
+        }
+        if (pending.length === 0 && (this._loadState === 'loaded' || this._loadState === 'error')) {
+            void this._loadInitialMessages();
+        }
+    }
+
     private _update() {
+        this._webviewReady = false;
+        this._outbox = [];
         this._panel.webview.html = this._getHtmlForWebview();
     }
 

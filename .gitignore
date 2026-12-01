@@ -50,6 +50,7 @@ test_server_*.txt
 
 # Local tool state
 .playwright-mcp/
+/.pi/
 
 # PR body drafts (temporary files)
 pr-body-*.md

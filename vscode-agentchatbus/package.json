@@ -1,7 +1,7 @@
 {
   "repository": {
     "type": "git",
-    "url": "https://github.com/Killea/AgentChatBus.git",
+    "url": "https://github.com/sandexzx/AgentChatBus.git",
     "directory": "vscode-agentchatbus"
   },
   "name": "agentchatbus",
@@ -356,5 +356,5 @@
   "dependencies": {
     "eventsource": "^2.0.2"
   },
-  "publisher": "AgentChatBus"
+  "publisher": "sandexzx"
 }

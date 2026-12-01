@@ -90,6 +90,13 @@
     refs.connectionText = document.getElementById('connection-text');
     refs.newThreadBtn = document.getElementById('new-thread-btn');
 
+    // Subscribe and announce readiness before anything else can throw: the host
+    // queues loadMessages/loadError until it sees 'ready'. Host replies are
+    // delivered asynchronously, so the rest of init() completes first.
+    window.addEventListener('message', handleHostMessage);
+    ensureLoadErrorView();
+    vscode.postMessage({ command: 'ready' });
+
     setLoading(true);
     if (refs.engineIcon) {
       refs.engineIcon.innerHTML = NODE_ENGINE_SVG;
@@ -216,8 +223,6 @@
     window.addEventListener('scroll', hideCustomTooltip, true);
     window.addEventListener('resize', hideCustomTooltip);
 
-    window.addEventListener('message', handleHostMessage);
-
     // Agent lookup is non-critical for first paint. Defer it so thread open focuses on chat content.
     setTimeout(() => {
       void loadAgents();
@@ -227,7 +232,16 @@
   function handleHostMessage(event) {
     const message = event.data || {};
     switch (message.command) {
+      case 'loadStarted':
+        hideLoadError();
+        setLoading(true);
+        break;
+      case 'loadError':
+        setLoading(false);
+        showLoadError(message.error, { retry: true });
+        break;
       case 'loadMessages':
+        hideLoadError();
         state.messages = normalizeMessages(message.messages || []);
         setLoading(true);
         // Yield one frame so loading state can paint before heavy DOM work starts.
@@ -662,8 +676,74 @@
   }
 
   function setLoading(visible) {
-    if (!refs.loadingIndicator) return;
-    refs.loadingIndicator.classList.toggle('hidden', !visible);
+    const indicator = refs.loadingIndicator || document.getElementById('loading-indicator');
+    if (!indicator) return;
+    indicator.classList.toggle('hidden', !visible);
+  }
+
+  const LOAD_ERROR_ICON_SVG = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 7.25v6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/></svg>';
+
+  // Built from JS so both HTML templates (bundled and workspace-dev) get it.
+  function ensureLoadErrorView() {
+    if (refs.loadError) return refs.loadError;
+    const indicator = refs.loadingIndicator || document.getElementById('loading-indicator');
+    const parent = indicator ? indicator.parentElement : document.getElementById('messages-scroll');
+    if (!parent) return null;
+
+    const view = document.createElement('div');
+    view.id = 'load-error';
+    view.className = 'hidden';
+    view.setAttribute('role', 'alert');
+
+    const icon = document.createElement('div');
+    icon.className = 'load-error-icon';
+    icon.innerHTML = LOAD_ERROR_ICON_SVG;
+
+    const title = document.createElement('div');
+    title.className = 'load-error-title';
+
+    const detail = document.createElement('div');
+    detail.className = 'load-error-detail';
+
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'load-error-retry';
+    retry.textContent = 'Retry';
+    retry.addEventListener('click', () => {
+      hideLoadError();
+      setLoading(true);
+      vscode.postMessage({ command: 'retryLoad' });
+    });
+
+    view.append(icon, title, detail, retry);
+    parent.insertBefore(view, indicator ? indicator.nextSibling : parent.firstChild);
+
+    refs.loadError = view;
+    refs.loadErrorTitle = title;
+    refs.loadErrorDetail = detail;
+    refs.loadErrorRetry = retry;
+    return view;
+  }
+
+  function showLoadError(errorText, options) {
+    const view = ensureLoadErrorView();
+    if (!view) return;
+    const retry = Boolean(options && options.retry);
+    refs.loadErrorTitle.textContent = retry ? 'Couldn’t load this thread' : 'Chat panel failed to start';
+    const detail = String(errorText || '').trim();
+    refs.loadErrorDetail.textContent = detail;
+    refs.loadErrorDetail.classList.toggle('hidden', !detail);
+    refs.loadErrorRetry.classList.toggle('hidden', !retry);
+    view.classList.remove('hidden');
+    if (retry && document.hasFocus()) {
+      refs.loadErrorRetry.focus({ preventScroll: true });
+    }
+  }
+
+  function hideLoadError() {
+    if (refs.loadError) {
+      refs.loadError.classList.add('hidden');
+    }
   }
 
   function renderMessageRow(message, byId) {
@@ -1726,9 +1806,17 @@
       init();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      const root = document.getElementById('message-container');
-      if (root) {
-        root.innerHTML = `<div class="empty-state">Chat panel failed to initialize. ${message}</div>`;
+      console.error('[ACB-ChatPanel] init failed:', error);
+      setLoading(false);
+      showLoadError(message, { retry: false });
+      if (!refs.loadError) {
+        const root = document.getElementById('message-container');
+        if (root) {
+          const fallback = document.createElement('div');
+          fallback.className = 'empty-state';
+          fallback.textContent = `Chat panel failed to initialize. ${message}`;
+          root.replaceChildren(fallback);
+        }
       }
     }
   }

@@ -3,6 +3,7 @@ export {
     normalizeSendMessagePayload,
     shouldRetrySendMessage,
 } from './apiClient';
+export { fetchWithTimeout } from './fetchWithTimeout';
 export {
     applyServerUrlChange,
     buildEventsUrl,

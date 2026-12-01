@@ -2,12 +2,15 @@ import * as vscode from 'vscode';
 import type { Thread, ThreadListResponse, Message, Agent, SyncContext, SendMessagePayload, UploadedImage } from './types';
 import EventSource from 'eventsource';
 import { buildSendMessageRequestBody, shouldRetrySendMessage } from '../logic/apiClient';
+import { fetchWithTimeout } from '../logic/fetchWithTimeout';
 import {
     applyServerUrlChange,
     buildEventsUrl,
     parseSseEventData,
     parseUiAgentRegistrationPayload,
 } from '../logic/apiClientRuntime';
+
+const REQUEST_TIMEOUT_MS = 15000;
 
 export class AgentChatBusApiClient {
     private baseUrl: string;
@@ -49,19 +52,21 @@ export class AgentChatBusApiClient {
 
     async getMessages(threadId: string, afterSeq?: number): Promise<any> {
         const url = `${this.baseUrl}/api/threads/${threadId}/messages` + (afterSeq !== undefined ? `?after_seq=${afterSeq}` : '');
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`HTTP ${response.status} fetching messages`);
-        return await response.json();
+        return fetchWithTimeout(url, undefined, REQUEST_TIMEOUT_MS, 'messages', undefined, async response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status} fetching messages`);
+            return response.json();
+        });
     }
 
     async getSyncContext(threadId: string): Promise<SyncContext> {
-        const response = await fetch(`${this.baseUrl}/api/threads/${threadId}/sync-context`, {
+        return fetchWithTimeout(`${this.baseUrl}/api/threads/${threadId}/sync-context`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({})
+        }, REQUEST_TIMEOUT_MS, 'sync-context', undefined, async response => {
+            if (!response.ok) throw new Error(`HTTP ${response.status} fetching sync-context`);
+            return response.json() as Promise<SyncContext>;
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status} fetching sync-context`);
-        return await response.json() as SyncContext;
     }
 
     async sendMessage(threadId: string, payload: string | SendMessagePayload, syncContext: SyncContext): Promise<Message> {

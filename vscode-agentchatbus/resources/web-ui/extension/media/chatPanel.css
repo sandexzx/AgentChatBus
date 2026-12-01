@@ -249,6 +249,61 @@ textarea {
   font-size: 12px;
 }
 
+#load-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 180px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--vscode-descriptionForeground);
+}
+
+.load-error-icon {
+  display: flex;
+  color: var(--vscode-errorForeground, var(--vscode-editorError-foreground));
+  margin-bottom: 2px;
+}
+
+.load-error-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vscode-foreground);
+}
+
+.load-error-detail {
+  max-width: 100%;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.load-error-retry {
+  margin-top: 8px;
+  padding: 5px 16px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 6px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.load-error-retry:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+.load-error-retry:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 2px;
+}
+
 #nav-sidebar {
   /* Keep the no-scrollbar state visually tight (no phantom right gap). */
   width: 66px;
