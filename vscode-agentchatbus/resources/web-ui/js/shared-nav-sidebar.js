@@ -86,8 +86,10 @@
         // Scroll #messages-scroll to align the top of the row with the top of the viewport
         const scrollEl = document.getElementById("messages-scroll");
         if (scrollEl) {
-          const rowTop = row.offsetTop;
-          scrollEl.scrollTo({ top: rowTop - 12, behavior: "smooth" });
+          // Keep the row below the sticky system-prompt band.
+          const pinned = document.getElementById("sys-prompt-area");
+          const pinnedH = pinned && pinned.childElementCount ? pinned.offsetHeight : 0;
+          scrollEl.scrollTo({ top: row.offsetTop - pinnedH - 12, behavior: "smooth" });
         } else {
           row.scrollIntoView({ behavior: "smooth", block: "start" });
         }

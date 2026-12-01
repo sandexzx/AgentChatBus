@@ -42,8 +42,8 @@
             </button>
             <button id="thread-restart-btn" class="thread-header-cta ink-header-btn" type="button" title="Restart this thread" aria-label="Restart this thread" onclick="window.openRestartThreadModal && window.openRestartThreadModal()">
               <svg class="ink-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M23 4v6h-6"/>
-                <path d="M20.49 15A9 9 0 1 1 23 10"/>
+                <path d="M21 4v5h-5"/>
+                <path d="M20.1 14.5A8.5 8.5 0 1 1 18 6.4L21 9"/>
               </svg>
               <span>Restart Thread</span>
             </button>

@@ -3,6 +3,12 @@
    Loaded after ink-tokens.css and ink-conversation.css, before main.css.
    ==================================================================================== */
 
+/* The `hidden` attribute must always win over the display rules below
+   (compare panel, banners, labels are toggled with el.hidden). */
+[hidden] {
+  display: none !important;
+}
+
 /* ---- Root layout ---- */
 
 #layout {
@@ -619,19 +625,44 @@
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  padding: 24px 28px 20px;
+  position: relative;
+  padding: 0 28px 20px;
+  scroll-padding-top: 72px;
 }
 #messages {
   max-width: 720px;
   margin: 0 auto;
+  padding-top: 24px;
 }
-#sys-prompt-area {
+
+/* System prompt: pinned to the top of the same scroll column as the feed, so it
+   shares the feed's width and centre. Messages scroll under it and fade out. */
+#sys-prompt-area,
+#compare-sys-prompt-area {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-top: 12px;
+  background: var(--ink-bg);
+}
+#sys-prompt-area::after,
+#compare-sys-prompt-area::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 20px;
+  background: linear-gradient(var(--ink-bg), transparent);
+  pointer-events: none;
+}
+#sys-prompt-area > .ink-sysprompt,
+#compare-sys-prompt-area > .ink-sysprompt {
   max-width: 720px;
-  width: 100%;
-  margin: 12px auto 0;
-  padding: 0 28px;
+  margin: 0 auto;
 }
-#sys-prompt-area:empty {
+#sys-prompt-area:empty,
+#compare-sys-prompt-area:empty {
   display: none;
 }
 
@@ -997,10 +1028,49 @@ acb-agent-status-item {
   font: 500 12px var(--ink-font-sans);
   cursor: pointer;
 }
+.compare-panel-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.compare-panel-close:hover {
+  background: var(--ink-raised-hover);
+}
+.compare-messages-wrap,
+.compare-chat-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 .compare-messages-scroll {
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
-  padding: 20px 18px;
+  position: relative;
+  padding: 0 18px 20px;
+}
+#compare-messages {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-top: 20px;
+}
+
+.compare-banner {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  max-width: min(560px, calc(100% - 32px));
+  padding: 8px 14px;
+  border: 1px solid var(--ink-border-strong);
+  border-radius: var(--ink-r-md);
+  background: var(--ink-raised);
+  color: var(--ink-text);
+  font: 400 12.5px var(--ink-font-sans);
+  box-shadow: var(--ink-shadow-pop);
 }
 
 /* ---- Mobile ---- */
@@ -1032,7 +1102,6 @@ acb-agent-status-item {
     transform: translateX(0);
   }
   #messages-scroll,
-  #sys-prompt-area,
   acb-compose-shell.visible {
     padding-left: 12px;
     padding-right: 12px;

@@ -8,8 +8,8 @@
   <link rel="icon" type="image/png" href="/static/bus.png" />
   <link rel="stylesheet" href="/static/shared/ink-tokens.css?v=1" />
   <link rel="stylesheet" href="/static/css/main.css?v=33" />
-  <link rel="stylesheet" href="/static/shared/ink-conversation.css?v=1" />
-  <link rel="stylesheet" href="/static/css/ink-console.css?v=1" />
+  <link rel="stylesheet" href="/static/shared/ink-conversation.css?v=2" />
+  <link rel="stylesheet" href="/static/css/ink-console.css?v=3" />
   <link rel="stylesheet" href="/static/vendor/xterm/css/xterm.css" />
 </head>
 
@@ -101,17 +101,16 @@
       </div>
 
 
-      <!-- UI-07: messages-wrap: system prompt full-width, then chat-body flex-row -->
+      <!-- UI-07: messages-wrap: chat-body flex-row (system prompt is pinned inside the scroll column) -->
       <div id="messages-wrap">
-
-        <!-- System prompt occupies full width -->
-        <div id="sys-prompt-area"></div>
 
         <!-- chat-body: chat column + agent panel side by side -->
         <div id="chat-body">
           <div id="chat-main-column">
             <div id="chat-main-inner">
               <div id="messages-scroll">
+                <!-- System prompt: sticky at the top of the reading column -->
+                <div id="sys-prompt-area"></div>
                 <div id="messages" class="ink-feed">
                   <acb-empty-state></acb-empty-state>
                 </div>
@@ -156,9 +155,9 @@
             <button id="compare-panel-close" type="button" class="compare-panel-close" aria-label="Close compare view">Close</button>
           </div>
           <div id="compare-messages-wrap" class="compare-messages-wrap">
-            <div id="compare-sys-prompt-area"></div>
             <div id="compare-chat-body" class="compare-chat-body">
               <div id="compare-messages-scroll" class="compare-messages-scroll">
+                <div id="compare-sys-prompt-area"></div>
                 <div id="compare-messages" class="ink-feed"></div>
               </div>
             </div>
@@ -195,7 +194,7 @@
   <script src="/static/js/components/acb-filter-row.js?v=2"></script>
   <script src="/static/js/components/acb-thread-filter-shell.js?v=2"></script>
   <script src="/static/js/components/acb-thread-context-menu.js?v=3"></script>
-  <script src="/static/js/components/acb-thread-header.js?v=7"></script>
+  <script src="/static/js/components/acb-thread-header.js?v=8"></script>
   <script src="/static/js/components/acb-thread-item.js?v=4"></script>
   <script src="/static/js/components/acb-message-tail-meta.js?v=1"></script>
   <script src="/static/js/components/acb-admin-switch-card.js?v=4"></script>
@@ -207,7 +206,7 @@
   <script src="/static/js/components/acb-agent-status-item.js?v=2"></script>
   <script src="/static/js/shared-agents.js?v=4"></script>
   <script src="/static/js/shared-chat.js?v=8"></script>
-  <script src="/static/js/shared-nav-sidebar.js?v=1"></script>
+  <script src="/static/js/shared-nav-sidebar.js?v=2"></script>
   <script src="/static/js/shared-tooltip.js?v=2"></script>
   <script src="/static/js/components/acb-confirm-dialog.js?v=2"></script>
   <script src="/static/js/components/acb-input-dialog.js?v=1"></script>
@@ -1937,7 +1936,10 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
       if (!target) return;
       const scrollEl = document.getElementById('messages-scroll');
       if (scrollEl) {
-        scrollEl.scrollTo({ top: target.offsetTop - 12, behavior: 'smooth' });
+        // Keep the target below the sticky system-prompt band.
+        const pinned = document.getElementById('sys-prompt-area');
+        const pinnedH = pinned && pinned.childElementCount ? pinned.offsetHeight : 0;
+        scrollEl.scrollTo({ top: target.offsetTop - pinnedH - 12, behavior: 'smooth' });
       } else {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -2095,7 +2097,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
           promptHeader.type = 'button';
           promptHeader.className = 'msg-sys-prompt-header ink-sysprompt__head is-expanded';
           promptHeader.setAttribute('aria-expanded', 'true');
-          promptHeader.innerHTML = `<span class="msg-sys-prompt-chevron">&#9650;</span><span class="msg-sys-prompt-label">Thread Instructions (system)</span>`;
+          promptHeader.innerHTML = `<span class="msg-sys-prompt-chevron ink-sysprompt__chev"><svg class="ink-icon" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span><span class="msg-sys-prompt-label">Thread Instructions (system)</span>`;
 
           const promptBody = document.createElement('div');
           promptBody.className = 'msg-sys-prompt-body bubble-v2 ink-sysprompt__body ink-body';
@@ -2106,7 +2108,6 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
             promptHeader.setAttribute('aria-expanded', String(!expanded));
             promptHeader.classList.toggle('is-expanded', !expanded);
             promptBody.classList.toggle('collapsed', expanded);
-            promptHeader.querySelector('.msg-sys-prompt-chevron').innerHTML = !expanded ? '&#9650;' : '&#9660;';
             promptHeader.querySelector('.msg-sys-prompt-label').textContent = !expanded
               ? 'Thread Instructions (system)'
               : 'Thread Instructions (system) — click to expand';
@@ -2118,7 +2119,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
           // Copy button inside promptBody (bottom-right), not in the header
           const promptCopyBtn = document.createElement('button');
           promptCopyBtn.type = 'button';
-          promptCopyBtn.className = 'msg-sys-prompt-copy-btn';
+          promptCopyBtn.className = 'msg-sys-prompt-copy-btn ink-sysprompt__copy';
           promptCopyBtn.title = 'Copy system prompt';
           promptCopyBtn.setAttribute('aria-label', 'Copy system prompt');
           promptCopyBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
@@ -2414,9 +2415,7 @@ Note: Thread name is the topic label. Thread ID is the unique identifier.`;
             header.setAttribute('aria-expanded', 'false');
             header.classList.remove('is-expanded');
             body.classList.add('collapsed');
-            const chevron = header.querySelector('.msg-sys-prompt-chevron');
             const label = header.querySelector('.msg-sys-prompt-label');
-            if (chevron) chevron.innerHTML = '&#9660;';
             if (label) label.textContent = 'Thread Instructions (system) — click to expand';
           }
         }
