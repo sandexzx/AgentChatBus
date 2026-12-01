@@ -414,7 +414,6 @@ export class ChatPanel {
             inkConversationStyleUri: uri('shared', 'ink-conversation.css'),
             inkIdentityScriptUri: uri('shared', 'ink-identity.js'),
             rendererScriptUri: uri('extension', 'media', 'messageRenderer.js'),
-            rendererStyleUri: uri('extension', 'media', 'messageRenderer.css'),
             panelScriptUri: uri('extension', 'media', 'chatPanel.js'),
             panelStyleUri: uri('extension', 'media', 'chatPanel.css'),
         };
@@ -424,8 +423,6 @@ export class ChatPanel {
             threadStatus: this._thread.status,
             baseUrl: this._apiClient.getBaseUrl(),
             mermaidScriptUrl: uri('extension', 'media', 'mermaid.min.js'),
-            // Ink is dark-only; the VS Code colour theme no longer drives the chat window.
-            theme: 'dark'
         };
         if (ChatPanel._workspaceDevWebUiRoot) {
             const templateHtml = this._buildWorkspaceDevTemplateHtml({
@@ -450,7 +447,6 @@ export class ChatPanel {
             threadTopic: string;
             threadStatus: string;
             baseUrl: string;
-            theme: string;
         };
     }): string | null {
         try {
@@ -468,7 +464,6 @@ export class ChatPanel {
                 [/href="\/static\/shared\/ink-tokens\.css"/, `href="${resources.inkTokensStyleUri}"`],
                 [/href="\/static\/shared\/ink-conversation\.css"/, `href="${resources.inkConversationStyleUri}"`],
                 [/src="\/static\/shared\/ink-identity\.js"/, `src="${resources.inkIdentityScriptUri}"`],
-                [/href="\/static\/extension\/media\/messageRenderer\.css"/, `href="${resources.rendererStyleUri}"`],
                 [/href="\/static\/extension\/media\/chatPanel\.css"/, `href="${resources.panelStyleUri}"`],
                 [/src="\/static\/extension\/media\/messageRenderer\.js"/, `src="${resources.rendererScriptUri}"`],
                 [/src="\/static\/extension\/media\/chatPanel\.js"/, `src="${resources.panelScriptUri}"`],
@@ -476,10 +471,6 @@ export class ChatPanel {
             for (const [pattern, replacement] of assetReplacements) {
                 html = html.replace(pattern, () => replacement);
             }
-            html = html.replace(
-                /data-theme="[^"]*"/,
-                `data-theme="${ChatPanel._escapeHtml(input.config.theme)}"`
-            );
             html = html.replace(
                 /data-thread-id="[^"]*"/,
                 `data-thread-id="${ChatPanel._escapeHtml(input.config.threadId)}"`

@@ -10,7 +10,6 @@
       threadStatus: root.dataset.threadStatus || '',
       baseUrl: root.dataset.baseUrl || '',
       mermaidScriptUrl: root.dataset.mermaidScriptUrl || '',
-      theme: root.dataset.theme || '',
       nonce: root.dataset.nonce || '',
     };
   }
@@ -22,7 +21,6 @@
     mermaidScriptUrl: String(config.mermaidScriptUrl || ''),
     nonce: String(config.nonce || ''),
     threadId: String(config.threadId || ''),
-    theme: localStorage.getItem('acb-vscode-theme') || String(config.theme || 'dark'),
     messages: [],
     authorName: localStorage.getItem('acb-vscode-author') || 'human',
     agents: [],
@@ -45,7 +43,7 @@
     agentsLoaded: false,
     agentsLoadPromise: null,
     connectionTimer: null,
-    engineTapTimes: [],
+    debugTapTimes: [],
     indicatorResolvers: new Map(),
     indicatorRequestSeq: 0,
   };
@@ -54,8 +52,22 @@
   const OLDER_RENDER_BATCH_SIZE = 48;
 
   const refs = {};
-  const PYTHON_ENGINE_SVG = '<svg width="100%" height="100%" viewBox="0 0 256 255" version="1.1" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><defs><linearGradient x1="12.9593594%" y1="12.0393928%" x2="79.6388325%" y2="78.2008538%" id="pyGrad1"><stop stop-color="#387EB8" offset="0%"></stop><stop stop-color="#366994" offset="100%"></stop></linearGradient><linearGradient x1="19.127525%" y1="20.5791813%" x2="90.7415328%" y2="88.4290372%" id="pyGrad2"><stop stop-color="#FFE052" offset="0%"></stop><stop stop-color="#FFC331" offset="100%"></stop></linearGradient></defs><g><path d="M126.915866,0.0722755491 C62.0835831,0.0722801733 66.1321288,28.1874648 66.1321288,28.1874648 L66.2044043,57.3145115 L128.072276,57.3145115 L128.072276,66.0598532 L41.6307171,66.0598532 C41.6307171,66.0598532 0.144551098,61.3549438 0.144551098,126.771315 C0.144546474,192.187673 36.3546019,189.867871 36.3546019,189.867871 L57.9649915,189.867871 L57.9649915,159.51214 C57.9649915,159.51214 56.8001363,123.302089 93.5968379,123.302089 L154.95878,123.302089 C154.95878,123.302089 189.434218,123.859386 189.434218,89.9830604 L189.434218,33.9695088 C189.434218,33.9695041 194.668541,0.0722755491 126.915866,0.0722755491 Z M92.8018069,19.6589497 C98.9572068,19.6589452 103.932242,24.6339846 103.932242,30.7893845 C103.932246,36.9447844 98.9572068,41.9198193 92.8018069,41.9198193 C86.646407,41.9198239 81.6713721,36.9447844 81.6713721,30.7893845 C81.6713674,24.6339846 86.646407,19.6589497 92.8018069,19.6589497 Z" fill="url(#pyGrad1)"></path><path d="M128.757101,254.126271 C193.589403,254.126271 189.540839,226.011081 189.540839,226.011081 L189.468564,196.884035 L127.600692,196.884035 L127.600692,188.138693 L214.042251,188.138693 C214.042251,188.138693 255.528417,192.843589 255.528417,127.427208 C255.52844,62.0108566 219.318366,64.3306589 219.318366,64.3306589 L197.707976,64.3306589 L197.707976,94.6863832 C197.707976,94.6863832 198.87285,130.896434 162.07613,130.896434 L100.714182,130.896434 C100.714182,130.896434 66.238745,130.339138 66.238745,164.215486 L66.238745,220.229038 C66.238745,220.229038 61.0044225,254.126271 128.757101,254.126271 Z M162.87116,234.539597 C156.715759,234.539597 151.740726,229.564564 151.740726,223.409162 C151.740726,217.253759 156.715759,212.278727 162.87116,212.278727 C169.026563,212.278727 174.001595,217.253759 174.001595,223.409162 C174.001618,229.564564 169.026563,234.539597 162.87116,234.539597 Z" fill="url(#pyGrad2)"></path></g></svg>';
-  const NODE_ENGINE_SVG = '<svg width="100%" height="100%" viewBox="0 0 256 289" version="1.1" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><g><path d="M127.999999,288.463771 C124.024844,288.463771 120.314699,287.403728 116.869564,285.548656 L81.6231884,264.612838 C76.32298,261.697724 78.9730854,260.637682 80.5631458,260.107661 C87.7184259,257.72257 89.0434775,257.192547 96.4637688,252.952381 C97.2587979,252.422361 98.3188405,252.687372 99.1138718,253.217392 L126.144927,269.383024 C127.20497,269.913045 128.530021,269.913045 129.325053,269.383024 L235.064182,208.165634 C236.124225,207.635611 236.654245,206.575571 236.654245,205.250519 L236.654245,83.0807467 C236.654245,81.7556929 236.124225,80.6956526 235.064182,80.1656324 L129.325053,19.2132506 C128.26501,18.6832305 126.939959,18.6832305 126.144927,19.2132506 L20.4057954,80.1656324 C19.3457551,80.6956526 18.8157349,82.0207041 18.8157349,83.0807467 L18.8157349,205.250519 C18.8157349,206.31056 19.3457551,207.635611 20.4057954,208.165634 L49.2919247,224.861286 C64.9275364,232.811595 74.7329196,223.536234 74.7329196,214.260871 L74.7329196,93.681159 C74.7329196,92.0910985 76.0579711,90.5010358 77.9130428,90.5010358 L91.4285716,90.5010358 C93.0186343,90.5010358 94.6086948,91.8260873 94.6086948,93.681159 L94.6086948,214.260871 C94.6086948,235.196689 83.2132512,247.387164 63.3374737,247.387164 C57.2422362,247.387164 52.4720502,247.387164 38.9565214,240.761906 L11.1304347,224.861286 C4.24016581,220.886129 0,213.46584 0,205.515528 L0,83.3457557 C0,75.3954465 4.24016581,67.9751552 11.1304347,64.0000006 L116.869564,2.78260752 C123.494824,-0.927535841 132.505176,-0.927535841 139.130436,2.78260752 L244.869565,64.0000006 C251.759834,67.9751552 256,75.3954465 256,83.3457557 L256,205.515528 C256,213.46584 251.759834,220.886129 244.869565,224.861286 L139.130436,286.078676 C135.685299,287.668739 131.710145,288.463771 127.999999,288.463771 Z M160.596274,204.455488 C114.219461,204.455488 104.679089,183.254659 104.679089,165.233955 C104.679089,163.643893 106.004141,162.053832 107.859212,162.053832 L121.639752,162.053832 C123.229813,162.053832 124.554864,163.113872 124.554864,164.703935 C126.674947,178.749484 132.770187,185.639753 160.861283,185.639753 C183.122154,185.639753 192.662526,180.604556 192.662526,168.67909 C192.662526,161.788821 190.012423,156.753624 155.296065,153.308489 C126.409938,150.393375 108.389235,144.033126 108.389235,120.977226 C108.389235,99.5113875 126.409938,86.7908901 156.621119,86.7908901 C190.542443,86.7908901 207.238095,98.4513472 209.358178,123.89234 C209.358178,124.687371 209.093167,125.482403 208.563147,126.277434 C208.033127,126.807454 207.238095,127.337474 206.443064,127.337474 L192.662526,127.337474 C191.337475,127.337474 190.012423,126.277434 189.747412,124.952382 C186.567289,110.376813 178.351966,105.606625 156.621119,105.606625 C132.240165,105.606625 129.325053,114.086957 129.325053,120.447205 C129.325053,128.132506 132.770187,130.5176 165.631471,134.757766 C198.227744,138.997931 213.598344,145.093169 213.598344,167.884058 C213.333333,191.20497 194.252589,204.455488 160.596274,204.455488 Z" fill="#539E43"></path></g></svg>';
+  // Line icons, 24-unit viewBox, styled by .ink-icon.
+  const ICONS = {
+    reply: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    react: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    close: '<path d="M18 6 6 18M6 6l12 12"/>',
+  };
+
+  function iconSvg(name) {
+    return `<svg class="ink-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name] || ''}</svg>`;
+  }
+
+  // Per-page agent colour slots (the page is rebuilt on every thread switch).
+  const colorMap = window.AcbInk ? window.AcbInk.createThreadColorMap() : null;
 
   function init() {
     refs.messagesScroll = document.getElementById('messages-scroll');
@@ -84,10 +96,13 @@
     refs.modalContent = document.getElementById('modal-content');
     refs.modalClose = document.getElementById('modal-close');
     refs.toast = document.getElementById('toast');
-    refs.engineIcon = document.getElementById('engine-icon');
-    refs.engineBadge = document.getElementById('engine-badge');
     refs.connectionBadge = document.getElementById('connection-badge');
     refs.connectionText = document.getElementById('connection-text');
+    refs.connectionBanner = document.getElementById('connection-banner');
+    refs.threadTitle = document.getElementById('thread-title');
+    refs.threadStatus = document.getElementById('thread-status');
+    refs.threadStatusText = document.getElementById('thread-status-text');
+    refs.searchClose = document.getElementById('search-close');
     refs.newThreadBtn = document.getElementById('new-thread-btn');
 
     // Subscribe and announce readiness before anything else can throw: the host
@@ -98,10 +113,7 @@
     vscode.postMessage({ command: 'ready' });
 
     setLoading(true);
-    if (refs.engineIcon) {
-      refs.engineIcon.innerHTML = NODE_ENGINE_SVG;
-    }
-    applyTheme(state.theme || config.theme || 'dark');
+    applyThreadHeader();
     void refreshServerIndicators();
     state.connectionTimer = window.setInterval(() => {
       void refreshServerIndicators();
@@ -113,6 +125,20 @@
       state.authorName = refs.authorInput.value.trim() || 'human';
       localStorage.setItem('acb-vscode-author', state.authorName);
     });
+    // "Own" / "mentions you" depend on the name: re-render once editing is done.
+    refs.authorInput.addEventListener('change', () => {
+      if (!refs.authorInput.value.trim()) {
+        refs.authorInput.value = state.authorName;
+      }
+      renderAll(false);
+    });
+    refs.authorInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === 'Escape') {
+        event.preventDefault();
+        refs.authorInput.blur();
+        refs.composeInput.focus();
+      }
+    });
 
     refs.searchInput.addEventListener('input', () => {
       state.searchQuery = refs.searchInput.value.trim();
@@ -123,13 +149,22 @@
     }
     refs.searchPrev.addEventListener('click', () => moveSearch(-1));
     refs.searchNext.addEventListener('click', () => moveSearch(1));
+    if (refs.searchClose) {
+      refs.searchClose.addEventListener('click', () => closeSearch());
+    }
+    refs.searchInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        moveSearch(event.shiftKey ? -1 : 1);
+      }
+    });
     if (refs.newThreadBtn) {
       refs.newThreadBtn.addEventListener('click', () => {
         void requestNewThread();
       });
     }
-    if (refs.engineBadge) {
-      refs.engineBadge.addEventListener('click', onEngineBadgeClick);
+    if (refs.connectionBadge) {
+      refs.connectionBadge.addEventListener('click', onConnectionBadgeClick);
     }
 
     refs.sendButton.addEventListener('click', () => sendMessage());
@@ -161,9 +196,10 @@
 
     refs.reactionMenu.addEventListener('click', async (event) => {
       const button = event.target.closest('button[data-reaction]');
-      if (!button || !state.reactionTargetId) return;
+      const targetId = state.reactionTargetId;
+      if (!button || !targetId) return;
       hideReactionMenu();
-      await addReaction(state.reactionTargetId, button.getAttribute('data-reaction') || '');
+      await addReaction(targetId, button.getAttribute('data-reaction') || '');
     });
 
     document.addEventListener('click', (event) => {
@@ -212,16 +248,24 @@
         return;
       }
 
+      if (event.key === 'Escape' && !refs.reactionMenu.classList.contains('hidden')) {
+        event.preventDefault();
+        hideReactionMenu();
+        return;
+      }
+
       if (event.key === 'Escape' && state.searchOpen) {
         if (document.activeElement === refs.searchInput || state.searchQuery) {
           event.preventDefault();
           closeSearch();
+          refs.searchToggle?.focus();
         }
       }
     });
 
     window.addEventListener('scroll', hideCustomTooltip, true);
     window.addEventListener('resize', hideCustomTooltip);
+    refs.messagesScroll.addEventListener('scroll', hideReactionMenu, { passive: true });
 
     // Agent lookup is non-critical for first paint. Defer it so thread open focuses on chat content.
     setTimeout(() => {
@@ -320,11 +364,40 @@
     }
   }
 
-  function applyTheme(theme) {
-    const normalized = String(theme || 'dark').toLowerCase() === 'light' ? 'light' : 'dark';
-    state.theme = normalized;
-    document.body.setAttribute('data-theme', normalized);
-    localStorage.setItem('acb-vscode-theme', normalized);
+  function applyThreadHeader() {
+    const topic = String(config.threadTopic || '').trim() || 'Thread';
+    if (refs.threadTitle) {
+      refs.threadTitle.textContent = topic;
+      refs.threadTitle.setAttribute('data-tooltip', topic);
+    }
+    document.title = topic;
+    const status = String(config.threadStatus || '').trim().toLowerCase();
+    if (refs.threadStatus) {
+      refs.threadStatus.dataset.status = status;
+      refs.threadStatus.classList.toggle('hidden', !status);
+    }
+    if (refs.threadStatusText) {
+      refs.threadStatusText.textContent = status;
+    }
+  }
+
+  function setConnectionState(connected, engine) {
+    const where = state.baseUrl || window.location.origin;
+    const label = connected
+      ? ['Connected', engine ? `${engine} engine` : '', where].filter(Boolean).join(' · ')
+      : `Disconnected — retrying… · ${where}`;
+    if (refs.connectionBadge) {
+      refs.connectionBadge.classList.toggle('connected', connected);
+      refs.connectionBadge.classList.toggle('disconnected', !connected);
+      refs.connectionBadge.setAttribute('data-tooltip', label);
+      refs.connectionBadge.setAttribute('aria-label', label);
+    }
+    if (refs.connectionText) {
+      refs.connectionText.textContent = connected ? 'Connected' : 'Disconnected';
+    }
+    if (refs.connectionBanner) {
+      refs.connectionBanner.classList.toggle('hidden', connected);
+    }
   }
 
   async function refreshServerIndicators() {
@@ -337,57 +410,41 @@
         });
         vscode.postMessage({ command: 'getServerIndicators', requestId });
         const indicators = await indicatorsPromise;
-        const engine = String(indicators?.engine || '').toLowerCase();
-        if (refs.engineIcon) {
-          refs.engineIcon.innerHTML = engine === 'python' ? PYTHON_ENGINE_SVG : NODE_ENGINE_SVG;
-        }
-        if (refs.connectionBadge) {
-          refs.connectionBadge.classList.toggle('disconnected', !Boolean(indicators?.connected));
-        }
-        if (refs.connectionText) {
-          refs.connectionText.textContent = indicators?.connected ? 'Connected' : 'Reconnecting';
-        }
+        setConnectionState(Boolean(indicators?.connected), String(indicators?.engine || '').toLowerCase());
         return;
       }
 
       const response = await fetch(`${state.baseUrl}/api/metrics`);
       if (!response.ok) throw new Error(await response.text());
       const metrics = await response.json();
-      const engine = String(metrics?.engine || '').toLowerCase();
-      if (refs.engineIcon) refs.engineIcon.innerHTML = engine === 'python' ? PYTHON_ENGINE_SVG : NODE_ENGINE_SVG;
-      if (refs.connectionBadge) refs.connectionBadge.classList.remove('disconnected');
-      if (refs.connectionText) refs.connectionText.textContent = 'Connected';
+      setConnectionState(true, String(metrics?.engine || '').toLowerCase());
     } catch {
-      if (refs.connectionBadge) {
-        refs.connectionBadge.classList.add('disconnected');
-      }
-      if (refs.connectionText) {
-        refs.connectionText.textContent = 'Reconnecting';
-      }
+      setConnectionState(false, '');
     }
   }
 
-  function onEngineBadgeClick(event) {
+  // Browser-debug only: Ctrl + triple click on the connection dot opens the Web Console.
+  function onConnectionBadgeClick(event) {
     if (!event.ctrlKey) {
-      state.engineTapTimes.length = 0;
+      state.debugTapTimes.length = 0;
       return;
     }
     const isBrowserDebug = /^https?:$/i.test(window.location.protocol);
     if (!isBrowserDebug) {
-      state.engineTapTimes.length = 0;
+      state.debugTapTimes.length = 0;
       return;
     }
 
     const now = Date.now();
     const windowMs = 1200;
-    while (state.engineTapTimes.length > 0 && (now - state.engineTapTimes[0]) > windowMs) {
-      state.engineTapTimes.shift();
+    while (state.debugTapTimes.length > 0 && (now - state.debugTapTimes[0]) > windowMs) {
+      state.debugTapTimes.shift();
     }
-    state.engineTapTimes.push(now);
-    if (state.engineTapTimes.length < 3) {
+    state.debugTapTimes.push(now);
+    if (state.debugTapTimes.length < 3) {
       return;
     }
-    state.engineTapTimes.length = 0;
+    state.debugTapTimes.length = 0;
     const target = new URL('/', window.location.origin);
     window.location.assign(target.toString());
   }
@@ -540,9 +597,21 @@
     if (state.messages.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-state';
-      empty.textContent = 'No messages yet. Start the thread here.';
+      const title = document.createElement('div');
+      title.className = 'empty-state__title';
+      title.textContent = 'No messages yet';
+      const hint = document.createElement('div');
+      hint.className = 'empty-state__hint';
+      hint.textContent = 'Write the first message below — type @ to mention an agent.';
+      empty.append(title, hint);
       refs.messageContainer.appendChild(empty);
       return;
+    }
+
+    // Colour slots go to agents in order of first appearance (seq order), so they are
+    // stable across re-renders and identical to the Web Console for the same thread.
+    if (colorMap) {
+      colorMap.seed(state.messages.filter((item) => !isOwnMessage(item)).map(messageAgentKey));
     }
 
     const byId = new Map(state.messages.map((item) => [item.id, item]));
@@ -564,7 +633,7 @@
     }
 
     const loadingBanner = document.createElement('div');
-    loadingBanner.className = 'composer-note';
+    loadingBanner.className = 'feed-note';
     loadingBanner.textContent = `Loading ${olderMessages.length} older messages...`;
     refs.messageContainer.prepend(loadingBanner);
 
@@ -746,110 +815,274 @@
     }
   }
 
+  function messageAgentKey(message) {
+    const id = message.author_id || '';
+    const name = getAuthorLabel(message);
+    return window.AcbInk ? window.AcbInk.agentKey(id, name) : String(id || name).trim().toLowerCase();
+  }
+
+  function agentColorIndex(key) {
+    if (!window.AcbInk) return 0;
+    if (colorMap) return colorMap.colorFor(key);
+    return window.AcbInk.globalColorIndex(key);
+  }
+
+  function agentColorVar(key) {
+    return window.AcbInk ? window.AcbInk.colorVar(agentColorIndex(key)) : '';
+  }
+
+  // Sent-mention pills: an agent's own colour once it has a slot in this thread, accent otherwise.
+  function mentionColor(id, label) {
+    if (!window.AcbInk || !colorMap) return '';
+    const key = window.AcbInk.agentKey(id, label);
+    return colorMap.has(key) ? window.AcbInk.colorVar(colorMap.colorFor(key)) : '';
+  }
+
+  function createAvatar(message, own, colorIndex) {
+    if (window.AcbInk) {
+      return window.AcbInk.avatarElement({
+        kind: own ? 'human' : 'agent',
+        name: getAuthorLabel(message),
+        colorIndex,
+        className: 'msg-avatar',
+      });
+    }
+    const fallback = document.createElement('div');
+    fallback.className = 'msg-avatar';
+    fallback.setAttribute('aria-hidden', 'true');
+    return fallback;
+  }
+
+  function escapeRegExp(value) {
+    return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function mentionsLocalHuman(message) {
+    const name = String(state.authorName || '').trim();
+    if (!name || isOwnMessage(message)) return false;
+    const lower = name.toLowerCase();
+    const labels = message.metadata && message.metadata.mention_labels;
+    if (labels && typeof labels === 'object') {
+      for (const label of Object.values(labels)) {
+        if (String(label || '').trim().toLowerCase() === lower) return true;
+      }
+    }
+    try {
+      const pattern = new RegExp(`(^|[^\\p{L}\\p{N}_])@${escapeRegExp(name)}(?![\\p{L}\\p{N}_-])`, 'iu');
+      return pattern.test(String(message.content || ''));
+    } catch {
+      return false;
+    }
+  }
+
   function renderMessageRow(message, byId) {
+    const own = isOwnMessage(message);
+    const editing = state.editingMessageId === message.id;
+    const key = messageAgentKey(message);
+    const colorIndex = own ? 0 : agentColorIndex(key);
+    const colorVar = own ? '' : agentColorVar(key);
+
     const row = document.createElement('article');
-    row.className = 'msg-row';
+    row.className = 'msg-row ink-msg';
     if (Number.isFinite(Number(message.seq))) {
       row.dataset.seq = String(message.seq);
     }
     row.dataset.id = message.id || '';
-
-    if (isOwnMessage(message)) {
+    if (own) {
       row.classList.add('own');
     }
 
-    const avatar = document.createElement('div');
-    avatar.className = 'msg-avatar';
-    avatar.textContent = message.author_emoji || (isOwnMessage(message) ? '👤' : '🤖');
-
-    const main = document.createElement('div');
-    main.className = 'msg-main';
-
-    const header = document.createElement('div');
-    header.className = 'msg-header';
-    header.innerHTML = '';
-
-    const author = document.createElement('span');
-    author.className = 'msg-author';
-    author.textContent = getAuthorLabel(message);
-    header.appendChild(author);
-
-    const time = document.createElement('span');
-    time.textContent = formatTimestamp(message.created_at);
-    header.appendChild(time);
-
-    const seq = document.createElement('span');
-    seq.textContent = Number.isFinite(Number(message.seq))
-      ? `seq ${message.seq}`
-      : (message.entry_kind === 'human_only' ? 'human-only' : 'message');
-    header.appendChild(seq);
-
-    if (message.edit_version > 0) {
-      const edited = document.createElement('button');
-      edited.className = 'msg-action-btn';
-      edited.textContent = `(edited x${message.edit_version})`;
-      edited.addEventListener('click', () => void showEditHistory(message.id));
-      header.appendChild(edited);
+    const card = document.createElement('div');
+    card.className = `message ink-card ${own ? 'ink-card--human' : 'ink-card--agent'}`;
+    if (colorVar) {
+      card.style.setProperty('--c', colorVar);
+    }
+    const toYou = mentionsLocalHuman(message);
+    if (toYou) {
+      card.classList.add('ink-card--to-you');
     }
 
-    const body = document.createElement('div');
-    body.className = 'msg-body';
-
-    const bubble = document.createElement('div');
-    bubble.className = 'message';
+    card.appendChild(renderMessageMeta(message, toYou));
 
     if (message.reply_to_msg_id && byId.has(message.reply_to_msg_id)) {
-      bubble.appendChild(renderReplyQuote(byId.get(message.reply_to_msg_id)));
+      card.appendChild(renderReplyQuote(byId.get(message.reply_to_msg_id)));
     }
 
-    if (state.editingMessageId === message.id) {
-      bubble.appendChild(renderEditBox(message));
+    if (editing) {
+      card.appendChild(renderEditBox(message));
     } else {
       const content = document.createElement('div');
+      content.className = 'msg-content ink-body';
       if (window.AcbMessageRenderer && typeof window.AcbMessageRenderer.renderMessageContent === 'function') {
-        window.AcbMessageRenderer.renderMessageContent(content, message.content || '', message.metadata || {});
+        window.AcbMessageRenderer.renderMessageContent(content, message.content || '', message.metadata || {}, { mentionColor });
       } else {
         content.textContent = message.content || '';
       }
-      bubble.appendChild(content);
+      card.appendChild(content);
       const images = Array.isArray(message.metadata?.images) ? message.metadata.images : [];
       if (images.length > 0) {
-        bubble.appendChild(renderMessageImages(images));
+        card.appendChild(renderMessageImages(images));
+      }
+      const reactions = renderReactionList(message);
+      if (reactions) {
+        card.appendChild(reactions);
       }
     }
 
-    body.appendChild(bubble);
-    const tail = renderMessageTail(message);
-    if (tail) {
-      body.appendChild(tail);
+    row.appendChild(createAvatar(message, own, colorIndex));
+    row.appendChild(card);
+    if (!editing && message.id) {
+      row.appendChild(renderMessageActions(message, own));
     }
-
-    main.appendChild(header);
-    main.appendChild(body);
-    row.appendChild(avatar);
-    row.appendChild(main);
     return row;
   }
 
+  function renderMessageMeta(message, toYou) {
+    const meta = document.createElement('div');
+    meta.className = 'msg-header ink-meta';
+
+    const author = document.createElement('span');
+    author.className = 'msg-author ink-meta__name';
+    author.textContent = getAuthorLabel(message);
+    author.title = getAuthorLabel(message);
+    meta.appendChild(author);
+
+    if (message.entry_kind === 'human_only') {
+      meta.appendChild(createMetaTag('human only', 'info', 'Visible to humans only; agents do not receive it'));
+    }
+    if (toYou) {
+      meta.appendChild(createMetaTag('mentions you', 'accent'));
+    }
+
+    if (message.edit_version > 0) {
+      const edited = document.createElement('button');
+      edited.type = 'button';
+      edited.className = 'ink-meta__edited';
+      edited.textContent = message.edit_version > 1 ? `edited ×${message.edit_version}` : 'edited';
+      edited.title = 'Show edit history';
+      edited.addEventListener('click', () => void showEditHistory(message.id));
+      meta.appendChild(edited);
+    }
+
+    const stamp = document.createElement('span');
+    stamp.className = 'ink-meta__stamp';
+    const time = shortTime(message.created_at);
+    stamp.textContent = Number.isFinite(Number(message.seq))
+      ? [`#${message.seq}`, time].filter(Boolean).join(' · ')
+      : time;
+    stamp.title = formatTimestamp(message.created_at);
+    meta.appendChild(stamp);
+    return meta;
+  }
+
+  function createMetaTag(text, tone, title) {
+    const tag = document.createElement('span');
+    tag.className = `ink-meta__tag${tone ? ` ink-meta__tag--${tone}` : ''}`;
+    tag.textContent = text;
+    if (title) tag.title = title;
+    return tag;
+  }
+
+  function renderMessageActions(message, own) {
+    const bar = document.createElement('div');
+    bar.className = 'msg-actions ink-actions';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'Message actions');
+
+    bar.appendChild(createIconAction('reply', 'Reply', () => setReplyTarget(message.id)));
+
+    const react = createIconAction('react', 'Add reaction', (event) => {
+      event.stopPropagation();
+      if (state.reactionTargetId === message.id && !refs.reactionMenu.classList.contains('hidden')) {
+        hideReactionMenu();
+        return;
+      }
+      showReactionMenu(message.id, event.currentTarget);
+    });
+    react.classList.add('msg-action-react');
+    bar.appendChild(react);
+
+    const copy = createIconAction('copy', 'Copy text', async () => {
+      const ok = await copyText(message.content || '');
+      if (!ok) {
+        showToast('Could not copy to the clipboard.');
+        return;
+      }
+      copy.innerHTML = iconSvg('check');
+      copy.classList.add('ink-action--done');
+      copy.setAttribute('data-tooltip', 'Copied');
+      setTimeout(() => {
+        copy.innerHTML = iconSvg('copy');
+        copy.classList.remove('ink-action--done');
+        copy.setAttribute('data-tooltip', 'Copy text');
+      }, 1200);
+    });
+    bar.appendChild(copy);
+
+    if (own) {
+      bar.appendChild(createIconAction('edit', 'Edit', () => beginEdit(message.id)));
+    }
+    return bar;
+  }
+
+  function createIconAction(iconName, label, handler) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'msg-action-btn ink-action tooltip-anchor';
+    button.setAttribute('aria-label', label);
+    button.setAttribute('data-tooltip', label);
+    button.innerHTML = iconSvg(iconName);
+    button.addEventListener('click', handler);
+    return button;
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // fall through to the legacy path
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.left = '-9999px';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
   function renderReplyQuote(message) {
-    const quote = document.createElement('div');
-    quote.className = 'reply-quote';
+    const quote = document.createElement('button');
+    quote.type = 'button';
+    quote.className = 'reply-quote ink-quote';
+    quote.title = 'Jump to the quoted message';
 
-    const author = document.createElement('div');
-    author.className = 'reply-quote-author';
-    author.textContent = `Replying to ${getAuthorLabel(message)}`;
+    const author = document.createElement('span');
+    author.className = 'ink-quote__author';
+    author.textContent = getAuthorLabel(message);
 
-    const content = document.createElement('div');
+    const content = document.createElement('span');
+    content.className = 'ink-quote__text';
     content.textContent = truncateText(message.content || '', 180);
 
-    quote.appendChild(author);
-    quote.appendChild(content);
+    quote.append(author, content);
+    quote.addEventListener('click', () => scrollRowIntoView(message.id, { flash: true }));
     return quote;
   }
 
   function renderMessageImages(images) {
     const wrap = document.createElement('div');
-    wrap.className = 'message-images';
+    wrap.className = 'message-images ink-images';
 
     for (const image of images) {
       const img = document.createElement('img');
@@ -862,23 +1095,18 @@
     return wrap;
   }
 
-  function renderMessageTail(message) {
-    const reactions = renderReactionList(message);
-    if (!reactions) {
-      return null;
-    }
-
-    const tail = document.createElement('div');
-    tail.className = 'msg-tail';
-    tail.appendChild(reactions);
-    return tail;
-  }
-
   function renderReactionList(message) {
     const grouped = new Map();
+    const me = String(state.authorName || '').trim().toLowerCase();
     for (const reaction of message.reactions || []) {
       const key = reaction.reaction || '';
-      grouped.set(key, (grouped.get(key) || 0) + 1);
+      if (!key) continue;
+      const entry = grouped.get(key) || { count: 0, mine: false };
+      entry.count += 1;
+      if (me && String(reaction.agent_id || '').trim().toLowerCase() === me) {
+        entry.mine = true;
+      }
+      grouped.set(key, entry);
     }
 
     if (grouped.size === 0) {
@@ -886,13 +1114,20 @@
     }
 
     const wrap = document.createElement('div');
-    wrap.className = 'reaction-list';
+    wrap.className = 'reaction-list ink-reactions';
 
-    for (const [reaction, count] of grouped.entries()) {
+    for (const [reaction, entry] of grouped.entries()) {
       const pill = document.createElement('button');
-      pill.className = 'reaction-pill';
-      pill.textContent = `${reaction} ${count}`;
-      pill.title = 'Add another reaction';
+      pill.type = 'button';
+      pill.className = `reaction-pill ink-reaction${entry.mine ? ' ink-reaction--mine' : ''}`;
+      const emoji = document.createElement('span');
+      emoji.className = 'ink-reaction__emoji';
+      emoji.textContent = reaction;
+      const count = document.createElement('span');
+      count.textContent = String(entry.count);
+      pill.append(emoji, count);
+      pill.title = entry.mine ? 'You reacted' : 'React with the same emoji';
+      pill.setAttribute('aria-label', `${reaction} ${entry.count}`);
       pill.addEventListener('click', () => void addReaction(message.id, reaction));
       wrap.appendChild(pill);
     }
@@ -902,26 +1137,36 @@
 
   function renderEditBox(message) {
     const box = document.createElement('div');
-    box.className = 'msg-edit-box';
+    box.className = 'msg-edit-box ink-edit';
 
     const input = document.createElement('textarea');
     input.className = 'msg-edit-input';
     input.value = message.content || '';
+    input.setAttribute('aria-label', 'Edit message');
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        cancelEdit();
+      } else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        void saveEdit(message.id, input.value);
+      }
+    });
     box.appendChild(input);
 
     const actions = document.createElement('div');
-    actions.className = 'msg-actions';
-    actions.appendChild(createActionButton('Save', () => void saveEdit(message.id, input.value)));
-    actions.appendChild(createActionButton('Cancel', () => cancelEdit()));
+    actions.className = 'ink-edit__actions';
+    actions.appendChild(createTextButton('Cancel', 'ink-btn--secondary', () => cancelEdit()));
+    actions.appendChild(createTextButton('Save', 'ink-btn--primary', () => void saveEdit(message.id, input.value)));
     box.appendChild(actions);
 
     return box;
   }
 
-  function createActionButton(label, handler) {
+  function createTextButton(label, variant, handler) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'msg-action-btn';
+    button.className = `ink-btn ${variant}`;
     button.textContent = label;
     button.addEventListener('click', handler);
     return button;
@@ -929,8 +1174,14 @@
 
   function beginEdit(messageId) {
     state.editingMessageId = messageId;
+    hideCustomTooltip();
     renderAll(false);
     scrollRowIntoView(messageId);
+    const input = refs.messageContainer.querySelector(`.msg-row[data-id="${cssEscape(messageId)}"] .msg-edit-input`);
+    if (input) {
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
   }
 
   function cancelEdit() {
@@ -981,7 +1232,7 @@
       refs.modalContent.innerHTML = '';
 
       const intro = document.createElement('div');
-      intro.className = 'composer-note';
+      intro.className = 'modal-note';
       intro.textContent = `Current version: ${payload.edit_version || 0}`;
       refs.modalContent.appendChild(intro);
 
@@ -991,7 +1242,7 @@
 
         const meta = document.createElement('div');
         meta.className = 'history-meta';
-        meta.textContent = `v${entry.version} by ${entry.edited_by} at ${formatTimestamp(entry.created_at)}`;
+        meta.textContent = `v${entry.version} · ${entry.edited_by} · ${formatTimestamp(entry.created_at)}`;
 
         const pre = document.createElement('pre');
         pre.textContent = entry.old_content || '';
@@ -1009,6 +1260,7 @@
       }
 
       refs.modalBackdrop.classList.remove('hidden');
+      refs.modalClose.focus({ preventScroll: true });
     } catch (error) {
       showToast(`Failed to load edit history: ${formatError(error)}`);
     }
@@ -1038,14 +1290,24 @@
 
     const text = document.createElement('div');
     text.className = 'reply-preview-text';
-    text.innerHTML = `<strong>Replying to ${escapeHtml(state.replyTarget.author)}</strong><br>${escapeHtml(state.replyTarget.content)}`;
+    const label = document.createElement('span');
+    label.className = 'reply-preview-label';
+    label.textContent = `Replying to ${state.replyTarget.author}`;
+    const excerpt = document.createElement('span');
+    excerpt.className = 'reply-preview-excerpt';
+    excerpt.textContent = state.replyTarget.content;
+    text.append(label, excerpt);
 
     const button = document.createElement('button');
-    button.className = 'icon-btn';
-    button.textContent = 'Clear';
+    button.type = 'button';
+    button.className = 'icon-btn icon-btn--sm';
+    button.setAttribute('aria-label', 'Cancel reply');
+    button.title = 'Cancel reply';
+    button.innerHTML = iconSvg('close');
     button.addEventListener('click', () => {
       state.replyTarget = null;
       renderReplyPreview();
+      refs.composeInput.focus();
     });
 
     refs.replyPreview.appendChild(text);
@@ -1077,7 +1339,8 @@
       remove.className = 'image-remove-btn';
       remove.type = 'button';
       remove.setAttribute('aria-label', 'Remove image');
-      remove.textContent = '×';
+      remove.title = 'Remove image';
+      remove.innerHTML = iconSvg('close');
       remove.addEventListener('click', () => {
         state.uploadedImages.splice(index, 1);
         renderImagePreview();
@@ -1115,7 +1378,13 @@
 
   function updateSendButton() {
     refs.sendButton.disabled = state.pendingSend;
-    refs.sendButton.textContent = state.pendingSend ? 'Sending...' : 'Send';
+    refs.sendButton.setAttribute('aria-busy', state.pendingSend ? 'true' : 'false');
+    const label = refs.sendButton.querySelector('.send-label');
+    if (label) {
+      label.textContent = state.pendingSend ? 'Sending…' : 'Send';
+    } else {
+      refs.sendButton.textContent = state.pendingSend ? 'Sending…' : 'Send';
+    }
   }
 
   function clearComposer() {
@@ -1273,21 +1542,64 @@
       ));
     } else {
       state.mentionCandidates.forEach((agent, index) => {
+        const name = agent.display_name || agent.name || agent.id || 'agent';
+        const key = window.AcbInk ? window.AcbInk.agentKey(agent.id, name) : '';
+        const avatar = window.AcbInk
+          ? window.AcbInk.avatarHtml({
+            kind: 'agent',
+            name,
+            colorIndex: colorMap && colorMap.has(key) ? colorMap.colorFor(key) : window.AcbInk.globalColorIndex(key),
+            className: 'menu-item-avatar',
+          })
+          : '';
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'menu-item';
+        button.setAttribute('role', 'option');
+        button.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
         if (index === 0) button.classList.add('active');
-        button.innerHTML = `<div class="menu-item-title">${escapeHtml(agent.emoji || '')} ${escapeHtml(agent.display_name || agent.name || agent.id)}</div><div class="menu-item-meta">${escapeHtml(agent.id || '')}</div>`;
+        button.innerHTML = `${avatar}<span class="menu-item-text"><span class="menu-item-title">${escapeHtml(name)}</span><span class="menu-item-meta">${escapeHtml(agent.id || '')}</span></span>`;
+        button.addEventListener('mousedown', (event) => event.preventDefault()); // keep the caret in the composer
         button.addEventListener('click', () => chooseMention(index));
         refs.mentionMenu.appendChild(button);
       });
     }
 
-    const menuWidth = Math.min(320, Math.max(220, refs.composeInput.getBoundingClientRect().width));
+    const menuWidth = Math.min(320, Math.max(240, refs.composeInput.getBoundingClientRect().width * 0.6));
     refs.mentionMenu.style.width = `${menuWidth}px`;
-    refs.mentionMenu.style.left = `${Math.max(12, Math.min(window.innerWidth - menuWidth - 12, rect.left))}px`;
-    refs.mentionMenu.style.top = `${Math.min(window.innerHeight - 240, rect.bottom + 8)}px`;
     refs.mentionMenu.classList.remove('hidden');
+    placeFloating(refs.mentionMenu, rect, { prefer: 'above', align: 'start' });
+  }
+
+  // Places a fixed-position popover next to an anchor rect, flipping when there is no room.
+  function placeFloating(el, rect, options) {
+    const opts = options || {};
+    const margin = 8;
+    const gap = 6;
+    const width = el.offsetWidth;
+    const height = el.offsetHeight;
+    const anchorLeft = Number(rect.left) || 0;
+    const anchorRight = Number.isFinite(Number(rect.right)) ? Number(rect.right) : anchorLeft;
+    const anchorTop = Number.isFinite(Number(rect.top)) ? Number(rect.top) : Number(rect.bottom) || 0;
+    const anchorBottom = Number.isFinite(Number(rect.bottom)) ? Number(rect.bottom) : anchorTop;
+
+    let left = opts.align === 'end' ? anchorRight - width : anchorLeft;
+    left = Math.max(margin, Math.min(window.innerWidth - width - margin, left));
+
+    const above = anchorTop - gap - height;
+    const below = anchorBottom + gap;
+    const fitsAbove = above >= margin;
+    const fitsBelow = below + height <= window.innerHeight - margin;
+    let top;
+    if (opts.prefer === 'above') {
+      top = fitsAbove || !fitsBelow ? above : below;
+    } else {
+      top = fitsBelow || !fitsAbove ? below : above;
+    }
+    top = Math.max(margin, Math.min(window.innerHeight - height - margin, top));
+
+    el.style.left = `${Math.round(left)}px`;
+    el.style.top = `${Math.round(top)}px`;
   }
 
   function hideMentionMenu() {
@@ -1301,7 +1613,10 @@
     if (state.mentionCandidates.length === 0) return;
     state.mentionIndex = (state.mentionIndex + delta + state.mentionCandidates.length) % state.mentionCandidates.length;
     Array.from(refs.mentionMenu.querySelectorAll('.menu-item')).forEach((item, index) => {
-      item.classList.toggle('active', index === state.mentionIndex);
+      const active = index === state.mentionIndex;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active) item.scrollIntoView({ block: 'nearest' });
     });
   }
 
@@ -1346,7 +1661,7 @@
     }
 
     const pill = document.createElement('span');
-    pill.className = 'mention-pill';
+    pill.className = 'mention-pill ink-mention';
     pill.contentEditable = 'false';
     pill.setAttribute('data-mention-id', agent.id || '');
     pill.setAttribute('data-mention-label', agent.display_name || agent.name || agent.id || 'agent');
@@ -1384,7 +1699,9 @@
     const buttonRect = refs.mentionButton.getBoundingClientRect();
     return {
       left: Math.max(12, Math.min(buttonRect.left, composerRect.left)),
-      bottom: Math.max(buttonRect.bottom, composerRect.top),
+      right: buttonRect.right,
+      top: composerRect.top,
+      bottom: buttonRect.bottom,
     };
   }
 
@@ -1439,13 +1756,17 @@
 
   function showReactionMenu(messageId, anchor) {
     state.reactionTargetId = messageId;
-    const rect = anchor.getBoundingClientRect();
-    refs.reactionMenu.style.left = `${Math.max(12, Math.min(window.innerWidth - 200, rect.left - 120))}px`;
-    refs.reactionMenu.style.top = `${Math.min(window.innerHeight - 140, rect.bottom + 8)}px`;
+    hideCustomTooltip();
     refs.reactionMenu.classList.remove('hidden');
+    placeFloating(refs.reactionMenu, anchor.getBoundingClientRect(), { prefer: 'below', align: 'end' });
+    refs.reactionMenu.querySelector('button')?.focus({ preventScroll: true });
   }
 
   function hideReactionMenu() {
+    if (!refs.reactionMenu || refs.reactionMenu.classList.contains('hidden')) {
+      state.reactionTargetId = null;
+      return;
+    }
     refs.reactionMenu.classList.add('hidden');
     state.reactionTargetId = null;
   }
@@ -1599,7 +1920,7 @@
     const query = String(state.searchQuery || '').trim().toLowerCase();
     const rows = Array.from(refs.messageContainer.querySelectorAll('.msg-row'));
 
-    rows.forEach((row) => row.classList.remove('search-hit', 'search-active'));
+    rows.forEach((row) => row.classList.remove('search-hit', 'search-current'));
 
     if (!query) {
       state.searchMatchIds = [];
@@ -1642,7 +1963,7 @@
 
   function highlightActiveSearchMatch(scrollToActive) {
     Array.from(refs.messageContainer.querySelectorAll('.msg-row')).forEach((row) => {
-      row.classList.toggle('search-active', row.dataset.id === state.searchMatchIds[state.searchIndex]);
+      row.classList.toggle('search-current', row.dataset.id === state.searchMatchIds[state.searchIndex]);
     });
 
     if (scrollToActive && state.searchIndex >= 0) {
@@ -1665,8 +1986,20 @@
       const seqLabel = Number.isFinite(Number(message.seq))
         ? `seq ${message.seq}`
         : (message.entry_kind === 'human_only' ? 'human-only' : 'message');
-      button.setAttribute('data-tooltip', `${getAuthorLabel(message)} · ${shortTime(message.created_at)} · ${seqLabel}`);
-      button.innerHTML = `<span class="nav-entry-emoji">${escapeHtml(message.author_emoji || '💬')}</span><span class="nav-entry-time">${escapeHtml(shortTime(message.created_at))}</span>`;
+      const label = `${getAuthorLabel(message)} · ${shortTime(message.created_at)} · ${seqLabel}`;
+      button.setAttribute('data-tooltip', label);
+      button.setAttribute('aria-label', label);
+      const own = isOwnMessage(message);
+      const dot = document.createElement('span');
+      dot.className = own ? 'ink-nav-dot ink-nav-dot--human' : 'ink-nav-dot';
+      if (!own) {
+        const color = agentColorVar(messageAgentKey(message));
+        if (color) dot.style.setProperty('--c', color);
+      }
+      const time = document.createElement('span');
+      time.className = 'nav-entry-time';
+      time.textContent = shortTime(message.created_at);
+      button.append(dot, time);
       button.addEventListener('click', () => scrollRowIntoView(message.id));
       refs.navSidebar.appendChild(button);
     }
@@ -1703,14 +2036,22 @@
 
     bestRow.classList.add('nav-active');
     Array.from(refs.navSidebar.querySelectorAll('.nav-entry')).forEach((entry) => {
-      entry.classList.toggle('active', entry.dataset.id === bestRow.dataset.id);
+      const active = entry.dataset.id === bestRow.dataset.id;
+      entry.classList.toggle('active', active);
+      entry.classList.toggle('nav-active', active);
     });
   }
 
-  function scrollRowIntoView(messageId) {
+  function scrollRowIntoView(messageId, options) {
     const row = refs.messageContainer.querySelector(`.msg-row[data-id="${cssEscape(messageId)}"]`);
     if (!row) return;
-    refs.messagesScroll.scrollTo({ top: row.offsetTop - 12, behavior: 'smooth' });
+    refs.messagesScroll.scrollTo({ top: row.offsetTop - 16, behavior: 'smooth' });
+    if (options && options.flash) {
+      row.classList.remove('ink-jump');
+      void row.offsetWidth; // restart the animation
+      row.classList.add('ink-jump');
+      setTimeout(() => row.classList.remove('ink-jump'), 1300);
+    }
   }
 
   function scrollToBottom() {

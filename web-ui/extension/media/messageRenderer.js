@@ -220,8 +220,10 @@
     return out.join('\n');
   }
 
-  function renderMessageContent(containerEl, rawText, metadata = null) {
+  // options.mentionColor(id, label) -> CSS colour (e.g. "var(--ink-agent-3)") or "" for the accent default.
+  function renderMessageContent(containerEl, rawText, metadata = null, options = null) {
     containerEl.textContent = "";
+    const mentionColor = options && typeof options.mentionColor === "function" ? options.mentionColor : null;
     const tokens = tokenizeMessage(rawText);
 
     // Parse mentions from metadata
@@ -414,8 +416,9 @@
               const matchedLabel = match[1];
               const mid = labelToId[matchedLabel];
               const pill = document.createElement('span');
-              pill.className = 'mention-pill-sent';
-              pill.style.cssText = 'background: rgba(59,130,246,0.15); color: #3b82f6; padding: 1px 5px; border-radius: 4px; margin: 0 2px; font-weight: 500; border: 1px solid rgba(59,130,246,0.3); font-size: 0.95em; cursor: default;';
+              pill.className = 'mention-pill-sent ink-mention';
+              const color = mentionColor ? mentionColor(mid, matchedLabel) : '';
+              if (color) pill.style.setProperty('--c', color);
               pill.textContent = match[0];
               pill.title = `Agent ID: ${mid}`;
               fragment.appendChild(pill);
